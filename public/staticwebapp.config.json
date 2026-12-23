@@ -1,9 +1,12 @@
 {
-  "trailingSlash": "always",
+  "trailingSlash": "auto",
   "routes": [
-    { "route": "/expertises/sites-applications-web*", "redirect": "/expertises/creation-site-internet/", "statusCode": 301 },
-    { "route": "/_astro/*", "headers": { "Cache-Control": "public, max-age=31536000, immutable" } },
-    { "route": "/fonts/*", "headers": { "Cache-Control": "public, max-age=2592000" } }
+    {
+      "route": "/expertises/sites-applications-web*",
+      "redirect": "/expertises/creation-site-internet/",
+      "statusCode": 301
+    },
+    { "route": "/_astro/*", "headers": { "Cache-Control": "public, max-age=31536000, immutable" } }
   ],
   "responseOverrides": { "404": { "rewrite": "/404.html" } },
   "globalHeaders": {
