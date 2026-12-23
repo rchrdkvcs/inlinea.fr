@@ -1,0 +1,90 @@
+---
+import { ArrowUpRight, Check, Code2, MessagesSquare, PenTool, Pin } from "@lucide/astro";
+const steps = [
+  { name: "Cadrer", icon: MessagesSquare, title: "On pose les bonnes questions.", text: "Votre besoin, vos utilisateurs, vos contraintes. On définit ensemble un cap clair et les priorités du projet.", outcome: "Un périmètre écrit et un devis détaillé" },
+  { name: "Concevoir", icon: PenTool, title: "On donne forme à votre idée.", text: "Des premières pistes aux prototypes, vous voyez le projet prendre forme et participez aux choix.", outcome: "Des maquettes validées avant de développer" },
+  { name: "Développer", icon: Code2, title: "On construit pour la suite.", text: "On développe, on teste et on affine. Puis on met en ligne une solution que vous pouvez prendre en main.", outcome: "Un produit testé, en ligne, prêt à servir" },
+];
+---
+
+<section class="section approach" id="approche" aria-labelledby="approach-title">
+  <div class="container approach-grid">
+    <div class="approach-intro">
+      <p class="eyebrow">Notre approche</p>
+      <h2 id="approach-title">On avance ensemble.<br /><span class="accent">À chaque étape.</span></h2>
+      <p class="section-copy">Pas de tunnel de trois mois suivi d’une surprise. Vous voyez le projet avancer, vous donnez votre avis, vous validez.</p>
+      <a class="button button-primary" href="/contact/">Décrire mon projet <ArrowUpRight size={18} aria-hidden="true" /></a>
+    </div>
+    <div class="board" data-board>
+      <svg aria-hidden="true"><path /></svg>
+      <ol>
+        {steps.map((step, index) => (
+          <li>
+            <Pin class="pin" size={22} aria-hidden="true" />
+            <div class="step-head"><span>0{index + 1}</span><step.icon size={24} aria-hidden="true" /></div>
+            <p class="eyebrow">{step.name}</p>
+            <h3>{step.title}</h3>
+            <p class="step-text">{step.text}</p>
+            <p class="outcome"><Check size={17} aria-hidden="true" />{step.outcome}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .approach { background: linear-gradient(#1554ed0a 1px, transparent 1px) 0 0 / 100% 32px, var(--accent-soft); }
+  .approach-grid { display: grid; grid-template-columns: .85fr 1.15fr; gap: 70px; align-items: start; }
+  .approach-intro { position: sticky; top: 130px; }
+  h2 { font-size: clamp(36px, 3.6vw, 50px); }
+  .section-copy { margin: 24px 0 32px; }
+  .board { position: relative; padding: 10px 12px; }
+  .board > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .board path { fill: none; stroke: #7d9fce; stroke-width: 1.5; stroke-dasharray: 7 8; }
+  ol { position: relative; display: grid; gap: 96px; margin: 0; padding: 0; list-style: none; }
+  li { position: relative; width: 82%; padding: 30px; background: white; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 18px 36px -16px #10275026; transform: rotate(-2.5deg); transition: transform 250ms var(--ease-out); }
+  li:nth-child(2) { justify-self: end; transform: rotate(2.5deg); background: #dbe8ff; }
+  li:nth-child(3) { transform: rotate(-1.5deg); background: #fffdf0; }
+  li :global(.pin) { position: absolute; top: 14px; left: calc(50% - 11px); color: var(--accent); transform: rotate(-20deg); }
+  .step-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; color: var(--accent); font: 38px/1 var(--font-mono); }
+  h3 { margin-top: 8px; font-size: 28px; line-height: 1.2; letter-spacing: -.035em; font-weight: 580; }
+  .step-text { margin-top: 12px; color: var(--muted); font-size: 16px; line-height: 1.65; }
+  .outcome { display: flex; align-items: center; gap: 10px; margin-top: 20px; padding-top: 18px; border-top: 1px solid #b6c9e3; color: #1d437a; font-size: 15px; font-weight: 550; }
+  .outcome :global(svg) { flex-shrink: 0; }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) { li:hover { transform: rotate(0deg) translateY(-4px); } }
+  @media (max-width: 900px) {
+    .approach-grid { grid-template-columns: 1fr; gap: 48px; }
+    .approach-intro { position: static; }
+    .board { padding: 0; }
+  }
+  @media (max-width: 600px) { ol { gap: 64px; } li { width: 95%; padding: 24px; } h3 { font-size: 25px; } }
+</style>
+
+<script>
+  // Draws the dashed thread between the pinned cards, whatever their height.
+  const board = document.querySelector<HTMLElement>("[data-board]");
+  const thread = board?.querySelector("svg");
+  const path = thread?.querySelector("path");
+  if (board && thread && path) {
+    const cards = [...board.querySelectorAll<HTMLElement>("li")];
+    const draw = () => {
+      const width = board.clientWidth;
+      const list = cards[0].parentElement!;
+      thread.setAttribute("viewBox", `0 0 ${width} ${board.clientHeight}`);
+      path.setAttribute("d", cards.slice(0, -1).map((card, index) => {
+        const next = cards[index + 1];
+        const x1 = list.offsetLeft + card.offsetLeft + card.offsetWidth / 2;
+        const y1 = list.offsetTop + card.offsetTop + card.offsetHeight;
+        const x2 = list.offsetLeft + next.offsetLeft + next.offsetWidth / 2;
+        const y2 = list.offsetTop + next.offsetTop + 20;
+        const middle = (y1 + y2) / 2;
+        const bend = index % 2 === 0 ? width - 15 : 15;
+        return `M ${x1} ${y1} C ${x1} ${middle}, ${bend} ${middle}, ${x2} ${y2}`;
+      }).join(" "));
+    };
+    const resize = new ResizeObserver(draw);
+    resize.observe(board);
+    cards.forEach((card) => resize.observe(card));
+  }
+</script>

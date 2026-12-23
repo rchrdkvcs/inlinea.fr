@@ -1,0 +1,32 @@
+---
+import { Asterisk } from "@lucide/astro";
+---
+<div class="studio-art" aria-hidden="true">
+  <span class="map-coordinate">48°06′ N — 1°40′ O</span>
+  <svg class="map" viewBox="0 0 540 370" fill="none" preserveAspectRatio="xMidYMid slice">
+    <g stroke="currentColor">
+      <path d="M-30 90 180 155 275 120 400 165 570 140M-20 295 140 250 270 255 390 200 570 245M80-20 150 95 140 250 200 400M330-20 275 120 270 255 340 400M485-20 400 165 390 200 470 400" stroke-width="20" />
+      <path d="m-20 170 180 25 100-15 180 75 110 5M210-20l-30 215 50 190" stroke-width="8" />
+    </g>
+    <path d="M-10 330C130 310 130 170 240 185S375 360 560 305" stroke="#93baff" stroke-width="14" />
+  </svg>
+  <div class="rennes-marker">
+    <span class="map-dot"></span>
+    <strong>Rennes<span>Notre point de départ.</span></strong>
+    <Asterisk size={38} />
+  </div>
+  <span class="map-caption">Ancré en Bretagne. Connecté partout.</span>
+</div>
+
+<style>
+  .studio-art { position: relative; min-height: 420px; overflow: hidden; background: #e6effd; border: 1px solid var(--line); border-radius: 20px; }
+  .map { position: absolute; inset: 0; width: 100%; height: 100%; color: white; }
+  .map-coordinate, .map-caption { position: absolute; z-index: 1; left: 22px; font: 12px var(--font-mono); color: #3f5c87; }
+  .map-coordinate { top: 20px; } .map-caption { bottom: 20px; }
+  .rennes-marker { position: absolute; inset: 41% auto auto 27%; display: flex; align-items: center; gap: 16px; border: 1px solid #a6bee3; background: white; padding: 18px 20px; box-shadow: 6px 6px 0 #bdd0ee; border-radius: 10px; transform: rotate(-5deg); }
+  .rennes-marker > :global(svg) { color: var(--accent); }
+  .map-dot { width: 13px; height: 13px; background: var(--accent); border-radius: 50%; box-shadow: 0 0 0 6px var(--accent-soft); }
+  .rennes-marker strong { font-size: 27px; letter-spacing: -.04em; line-height: 1.1; }
+  .rennes-marker strong span { display: block; margin-top: 4px; font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
+  @media (max-width: 600px) { .studio-art { min-height: 320px; } .rennes-marker { left: 12%; } }
+</style>

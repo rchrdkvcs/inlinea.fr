@@ -1,65 +1,133 @@
 ---
 import "../styles/global.css";
 import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import ConsentBanner from "../components/ConsentBanner.astro";
+import { integrations, site } from "../config/site";
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  type?: "website" | "article";
+  noindex?: boolean;
+  /** Trail after "Accueil". The last entry is the current page. */
+  breadcrumb?: { name: string; href: string }[];
+  /** Extra schema.org nodes for this page. */
+  schema?: Record<string, unknown>[];
+}
+
 const {
   title,
   description,
-  image = "/social-card.svg",
+  image = "/social-card.png",
   type = "website",
+  noindex = false,
+  breadcrumb = [],
+  schema = [],
 } = Astro.props;
-const siteUrl = Astro.site ?? new URL("https://inlinea.fr");
-const canonical = new URL(Astro.url.pathname, siteUrl);
-const imageUrl = new URL(image, siteUrl);
+const canonical = new URL(Astro.url.pathname, site.url);
+const absolute = (path: string) => new URL(path, site.url).href;
+
+const graph = [
+  {
+    "@type": "ProfessionalService",
+    "@id": absolute("/#studio"),
+    name: site.name,
+    url: absolute("/"),
+    email: site.email,
+    ...(site.phone && { telephone: site.phone }),
+    ...(site.profiles.length && { sameAs: site.profiles }),
+    image: absolute("/social-card.png"),
+    logo: absolute("/favicon.svg"),
+    description:
+      "Studio indépendant de design et de développement web à Rennes : sites internet, applications web et outils métier sur mesure.",
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: site.city,
+      addressRegion: site.region,
+      addressCountry: "FR",
+    },
+    areaServed: [
+      { "@type": "City", name: "Rennes" },
+      { "@type": "AdministrativeArea", name: "Bretagne" },
+      { "@type": "Country", name: "France" },
+    ],
+  },
+  {
+    "@type": "WebSite",
+    "@id": absolute("/#website"),
+    name: site.name,
+    url: absolute("/"),
+    inLanguage: "fr-FR",
+    publisher: { "@id": absolute("/#studio") },
+  },
+  ...(breadcrumb.length
+    ? [
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [{ name: "Accueil", href: "/" }, ...breadcrumb].map((item, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            name: item.name,
+            item: absolute(item.href),
+          })),
+        },
+      ]
+    : []),
+  ...schema,
+];
 ---
 
 <!doctype html>
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#ffffff" />
-    <link
-      rel="preload"
-      href="/fonts/bricolage-grotesque-latin.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      href="/fonts/ibm-plex-mono-semibold-latin.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
+    <script is:inline>document.documentElement.classList.add("js");</script>
+    <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/ibm-plex-mono-semibold-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="canonical" href={canonical} />
+    {!noindex && <link rel="canonical" href={canonical} />}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={type} />
     <meta property="og:locale" content="fr_FR" />
     <meta property="og:url" content={canonical} />
-    <meta property="og:site_name" content="Inlinea" />
-    <meta property="og:image" content={imageUrl} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:image" content={absolute(image)} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={imageUrl} />
-    <script type="application/ld+json" set:html={JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      name: "Inlinea",
-      url: siteUrl,
-      email: "bonjour@inlinea.fr",
-      description,
-      areaServed: ["Rennes", "Bretagne", "France"],
-      knowsAbout: ["Design produit", "Développement web", "Applications web", "Automatisation"]
-    })} />
-    <title>{title}</title>
+    <script
+      is:inline
+      type="application/ld+json"
+      set:html={JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c")}
+    />
   </head>
   <body id="top">
-    <slot />
+    <a class="skip-link" href="#main">Aller au contenu</a>
+    <Header />
+    <main id="main"><slot /></main>
     <Footer />
+    {integrations.googleTagId && <ConsentBanner />}
   </body>
 </html>
+
+<script>
+  // Entrances play once. Content stays visible without JavaScript or with reduced motion (see global.css).
+  const observer = new IntersectionObserver(
+    (entries) => {
+      const entering = entries.filter((entry) => entry.isIntersecting);
+      entering.forEach((entry, index) => {
+        (entry.target as HTMLElement).style.setProperty("--reveal-delay", `${Math.min(index * 60, 240)}ms`);
+        entry.target.classList.add("is-in");
+        observer.unobserve(entry.target);
+      });
+    },
+    { rootMargin: "0px 0px -8% 0px" },
+  );
+  document.querySelectorAll("[data-reveal]").forEach((element) => observer.observe(element));
+</script>

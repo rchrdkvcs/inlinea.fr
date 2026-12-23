@@ -1,5 +1,22 @@
+---
+import { Pause, Play } from "@lucide/astro";
+---
+
 <div class="aurora" aria-hidden="true"><canvas></canvas></div>
-<button class="motion-toggle" type="button" aria-pressed="false" hidden>Mettre l’animation en pause</button>
+<button class="motion-toggle" type="button" aria-label="Mettre les animations en pause" hidden>
+  <Pause class="icon-pause" size={16} aria-hidden="true" /><Play class="icon-play" size={16} aria-hidden="true" />
+</button>
+
+<style>
+  .aurora { position: absolute; inset: 0 0 auto; height: 820px; pointer-events: none; background: radial-gradient(ellipse at 80% 45%, #d8e7ff 0, transparent 55%); }
+  .aurora canvas { width: 100%; height: 100%; opacity: .95; }
+  .motion-toggle { position: absolute; z-index: 2; inset: 16px 20px auto auto; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; background: #ffffffb8; color: #35507a; cursor: pointer; }
+  .motion-toggle[hidden], .motion-toggle .icon-play { display: none; }
+  .motion-toggle:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  :global(.motion-paused) .motion-toggle .icon-play { display: block; }
+  :global(.motion-paused) .motion-toggle .icon-pause { display: none; }
+  @media (max-width: 900px) { .motion-toggle { inset: 8px 8px auto auto; border-color: transparent; background: none; } }
+</style>
 
 <script>
   const host = document.querySelector<HTMLElement>('.aurora');
@@ -100,8 +117,9 @@
       document.addEventListener('visibilitychange', sync);
       button.addEventListener('click', () => {
         paused = !paused;
-        button.setAttribute('aria-pressed', String(paused));
-        button.textContent = paused ? 'Relancer l’animation' : 'Mettre l’animation en pause';
+        button.setAttribute('aria-label', paused ? 'Relancer les animations' : 'Mettre les animations en pause');
+        document.documentElement.classList.toggle('motion-paused', paused);
+        document.dispatchEvent(new CustomEvent('inlinea:motion'));
         sync();
       });
       source.addEventListener('webglcontextlost', () => { lost = true; sync(); });

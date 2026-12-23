@@ -1,11 +1,16 @@
 ---
 import { ArrowUpRight, Menu, X } from "@lucide/astro";
 import Brand from "./Brand.astro";
+import { getProjects } from "../lib/projects";
+
+const hasProjects = (await getProjects()).length > 0;
 const links = [
   { href: "/#services", label: "Expertises" },
+  ...(hasProjects ? [{ href: "/realisations/", label: "Réalisations" }] : []),
   { href: "/#approche", label: "Notre approche" },
   { href: "/studio/", label: "Le studio" },
 ];
+const isCurrent = (href: string) => !href.includes("#") && Astro.url.pathname.startsWith(href);
 ---
 
 <header class="site-header">
@@ -13,13 +18,12 @@ const links = [
     <Brand />
     <nav class="desktop-nav" aria-label="Navigation principale">
       {links.map((link) => (
-        <a href={link.href}>{link.label}</a>
+        <a href={link.href} aria-current={isCurrent(link.href) ? "page" : undefined}>{link.label}</a>
       ))}
     </nav>
     <div class="header-actions">
-      <a class="button button-primary header-cta" href="/#contact">
-        <span class="header-label-desktop">Parlons de votre projet</span>
-        <span class="header-label-mobile">Parlons-en</span>
+      <a class="button button-primary header-cta" href="/contact/">
+        Décrire mon projet
         <ArrowUpRight size={16} aria-hidden="true" />
       </a>
       <details class="mobile-menu">
@@ -29,7 +33,7 @@ const links = [
         </summary>
         <nav class="mobile-nav" aria-label="Navigation mobile">
           {links.map((link) => (
-            <a href={link.href}>
+            <a href={link.href} aria-current={isCurrent(link.href) ? "page" : undefined}>
               {link.label}
               <ArrowUpRight size={18} aria-hidden="true" />
             </a>
@@ -39,36 +43,52 @@ const links = [
     </div>
   </div>
 </header>
+
+<style>
+  .site-header { position: sticky; top: 0; z-index: 20; height: 68px; background: #ffffffd9; backdrop-filter: blur(14px) saturate(1.4); border-bottom: 1px solid #dce4efb3; view-transition-name: header; }
+  .nav-wrap { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 67px; gap: 24px; }
+  .desktop-nav { display: flex; gap: 4px; white-space: nowrap; }
+  .desktop-nav a { display: inline-flex; align-items: center; min-height: 40px; padding-inline: 14px; border-radius: 8px; font-size: 14px; font-weight: 500; transition: background-color 150ms, color 150ms; }
+  .desktop-nav a[aria-current] { color: var(--accent); }
+  .header-actions { grid-column: -2; justify-self: end; display: flex; align-items: center; gap: 8px; }
+  .header-cta { min-height: 42px; padding: 8px 16px; font-size: 14px; gap: 10px; white-space: nowrap; }
+  .mobile-menu { display: none; }
+  .mobile-menu summary { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 8px; cursor: pointer; list-style: none; }
+  .mobile-menu summary::-webkit-details-marker { display: none; }
+  .mobile-menu .menu-close-icon, .mobile-menu[open] .menu-open-icon { display: none; }
+  .mobile-menu[open] .menu-close-icon { display: block; }
+  .mobile-menu[open] summary { background: var(--accent-soft); color: var(--accent); }
+  .mobile-nav { position: absolute; inset: 67px 0 auto; padding: 12px 20px 16px; background: white; border-bottom: 1px solid var(--border); box-shadow: 0 20px 30px #101e3914; }
+  .mobile-nav a { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 10px 12px; border-radius: 8px; font-size: 17px; font-weight: 500; }
+  .mobile-nav a svg { color: var(--accent); }
+  @media (hover: hover) {
+    .desktop-nav a:hover, .mobile-nav a:hover, .mobile-menu summary:hover { background: var(--accent-soft); color: var(--accent); }
+  }
+  @media (max-width: 900px) {
+    .nav-wrap { grid-template-columns: 1fr auto; gap: 12px; }
+    .desktop-nav { display: none; }
+    .mobile-menu { display: block; }
+  }
+  @media (max-width: 480px) { .header-cta { padding-inline: 14px; } .header-cta :global(svg) { display: none; } }
+  @media (max-width: 360px) { .nav-wrap { gap: 4px; } .header-actions { gap: 0; } .header-cta { padding-inline: 10px; font-size: 13px; } }
+</style>
+
 <script>
   const menu = document.querySelector<HTMLDetailsElement>(".mobile-menu");
   const trigger = menu?.querySelector("summary");
-  menu?.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", () => {
-      menu.open = false;
-    });
-  });
+  const close = () => { if (menu) menu.open = false; };
+  menu?.querySelectorAll("a").forEach((link) => link.addEventListener("click", close));
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && menu?.open) {
-      menu.open = false;
+      close();
       trigger?.focus();
     }
   });
   document.addEventListener("click", (event) => {
-    if (
-      menu?.open &&
-      event.target instanceof Node &&
-      !menu.contains(event.target)
-    )
-      menu.open = false;
+    if (menu?.open && event.target instanceof Node && !menu.contains(event.target)) close();
   });
   menu?.addEventListener("focusout", (event) => {
-    if (
-      event.relatedTarget instanceof Node &&
-      !menu.contains(event.relatedTarget)
-    )
-      menu.open = false;
+    if (event.relatedTarget instanceof Node && !menu.contains(event.relatedTarget)) close();
   });
-  matchMedia("(min-width: 851px)").addEventListener("change", (event) => {
-    if (event.matches && menu) menu.open = false;
-  });
+  matchMedia("(min-width: 901px)").addEventListener("change", (event) => event.matches && close());
 </script>

@@ -1,0 +1,17 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+<Layout title="Page introuvable | Inlinea" description="Cette page n’existe pas ou a été déplacée." noindex>
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">Erreur 404</p>
+      <h1>Cette page n’existe pas, ou plus.</h1>
+      <p class="page-lead">Le lien est peut-être ancien. Repartez de l’accueil, ou dites-nous ce que vous cherchiez.</p>
+      <p><a class="button button-primary" href="/">Aller à l’accueil</a> <a class="button button-secondary" href="/contact/">Nous écrire</a></p>
+    </div>
+  </section>
+</Layout>
+<style>
+  .page-hero { padding-block: 130px; } h1 { margin-top: 16px; }
+  p:last-child { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
+</style>

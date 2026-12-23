@@ -1,0 +1,106 @@
+---
+import { render, type CollectionEntry } from "astro:content";
+import { ArrowUpRight } from "@lucide/astro";
+import Breadcrumb from "../../components/Breadcrumb.astro";
+import ContactSection from "../../components/ContactSection.astro";
+import ProjectCard from "../../components/ProjectCard.astro";
+import ProjectCover from "../../components/ProjectCover.astro";
+import { serviceHref, services } from "../../data/services";
+import Layout from "../../layouts/Layout.astro";
+import { getProjects } from "../../lib/projects";
+
+// The index and the stories share one route so that neither exists until a project is published.
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  if (projects.length === 0) return [];
+  return [
+    { params: { slug: undefined }, props: { projects, project: null } },
+    ...projects.map((project) => ({ params: { slug: project.id }, props: { projects, project } })),
+  ];
+}
+
+type Project = CollectionEntry<"projets">;
+const { project, projects } = Astro.props as { project: Project | null; projects: Project[] };
+const data = project?.data;
+const Content = project ? (await render(project)).Content : null;
+const service = services.find((item) => item.slug === data?.service);
+const next = project && projects.length > 1 ? projects[(projects.indexOf(project) + 1) % projects.length] : null;
+const breadcrumb = [
+  { name: "Réalisations", href: "/realisations/" },
+  ...(project ? [{ name: data!.client, href: `/realisations/${project.id}/` }] : []),
+];
+---
+
+<Layout
+  title={data ? `${data.client} : ${service?.name.toLowerCase() ?? "étude de cas"} | Inlinea` : "Réalisations : sites et applications web | Inlinea"}
+  description={data?.summary ?? "Sites internet, applications web et outils métier réalisés par Inlinea : le problème de départ, les choix faits et ce que ça a changé."}
+  type={project ? "article" : "website"}
+  noindex={data?.draft ?? projects.every((item) => item.data.draft)}
+  breadcrumb={breadcrumb}
+>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumb items={breadcrumb} />
+      {data ? (
+        <>
+          <p class="eyebrow">{data.client} · {data.sector}</p>
+          <h1 class="story-title">{data.title}</h1>
+          <p class="page-lead">{data.summary}</p>
+        </>
+      ) : (
+        <>
+          <h1>Des projets, et ce qu’ils ont changé.</h1>
+          <p class="page-lead">Pour chacun, l’histoire complète : le problème de départ, les décisions prises et le résultat pour le client.</p>
+        </>
+      )}
+    </div>
+  </section>
+
+  {!data && (
+    <section class="section list" aria-label="Liste des réalisations">
+      <div class="container">{projects.map((item) => <ProjectCard project={item} as="h2" />)}</div>
+    </section>
+  )}
+
+  {project && data && Content && (
+    <>
+      <div class="container story-cover"><ProjectCover project={project} eager /></div>
+      <div class="container story">
+        <aside>
+          {data.results.length > 0 && <dl class="results">{data.results.map((result) => <div><dt>{result.label}</dt><dd>{result.value}</dd></div>)}</dl>}
+          <dl class="facts">
+            <div><dt>Mission</dt><dd>{service ? <a href={serviceHref(service.slug)}>{service.name}</a> : data.service}</dd></div>
+            <div><dt>Année</dt><dd>{data.year}</dd></div>
+            {data.stack.length > 0 && <div><dt>Technologies</dt><dd>{data.stack.join(", ")}</dd></div>}
+          </dl>
+          {data.url && <a class="text-link" href={data.url} target="_blank" rel="noopener">Voir le projet en ligne <ArrowUpRight size={18} aria-hidden="true" /></a>}
+        </aside>
+        <div>
+          <div class="prose"><Content /></div>
+          {data.quote && <figure><blockquote>« {data.quote.text} »</blockquote><figcaption><b>{data.quote.author}</b>{data.quote.role}</figcaption></figure>}
+        </div>
+      </div>
+      {next && (
+        <section class="section next" aria-labelledby="next-title">
+          <div class="container"><h2 id="next-title">Le projet suivant</h2><ProjectCard project={next} /></div>
+        </section>
+      )}
+    </>
+  )}
+  <ContactSection title={data ? "Un problème qui ressemble au vôtre ?" : "Le prochain projet, c’est le vôtre ?"} description="Racontez-nous où vous en êtes. On vous dira franchement ce qu’on peut faire." />
+</Layout>
+
+<style>
+  .story-title { margin-top: 16px; }
+  .list .container { display: grid; gap: 32px; }
+  .story-cover { min-height: 540px; height: 540px; margin-top: 56px; border: 1px solid var(--line); border-radius: 24px; overflow: hidden; }
+  .story { display: grid; grid-template-columns: 300px minmax(0, 720px); gap: 90px; padding-block: 80px 120px; align-items: start; }
+  aside { position: sticky; top: 110px; }
+  dl { margin: 0; } dd { margin: 0; }
+  .results { display: grid; gap: 24px; margin-bottom: 34px; } .results div { display: flex; flex-direction: column-reverse; } .results dd { color: var(--accent); font-size: 50px; font-weight: 650; line-height: 1; letter-spacing: -.05em; } .results dt { margin-top: 6px; color: var(--muted); font-size: 16px; }
+  .facts div { padding: 14px 0; border-top: 1px solid var(--border); } .facts dt { color: var(--muted); font-size: 14px; } .facts dd { margin-top: 3px; font-size: 17px; font-weight: 550; } .facts a { text-decoration: underline; text-underline-offset: 4px; }
+  .prose > :global(h2:first-child) { margin-top: 0; }
+  figure { margin: 60px 0 0; padding: 36px; border-radius: 20px; background: var(--accent-soft); } blockquote { margin: 0; font-size: 26px; line-height: 1.35; letter-spacing: -.025em; font-weight: 550; } figcaption { margin-top: 20px; color: var(--muted); font-size: 16px; } figcaption b { display: block; color: var(--text); }
+  .next { background: var(--surface); } .next h2 { margin: 0 0 36px; }
+  @media (max-width: 900px) { .story { grid-template-columns: 1fr; gap: 50px; padding-block: 50px 80px; } aside { position: static; } .story-cover { min-height: 280px; height: 280px; margin-top: 28px; } }
+</style>

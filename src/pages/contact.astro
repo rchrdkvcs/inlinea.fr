@@ -1,0 +1,11 @@
+---
+import ContactSection from "../components/ContactSection.astro";
+import Layout from "../layouts/Layout.astro";
+---
+<Layout
+  title="Contact et devis pour votre projet web | Inlinea, Rennes"
+  description="Décrivez votre projet de site internet, d’application web ou d’outil métier. On vous lit, on en parle, et vous recevez un devis détaillé."
+  breadcrumb={[{ name: "Contact", href: "/contact/" }]}
+>
+  <ContactSection as="h1" title="Parlez-nous de votre projet." description="Quelques lignes suffisent. Dites-nous où vous en êtes et ce que vous aimeriez changer." />
+</Layout>

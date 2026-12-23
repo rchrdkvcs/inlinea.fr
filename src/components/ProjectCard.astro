@@ -1,0 +1,39 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { ArrowUpRight } from "@lucide/astro";
+import ProjectCover from "./ProjectCover.astro";
+import { services } from "../data/services";
+interface Props { project: CollectionEntry<"projets">; as?: "h2" | "h3" }
+const { project, as: Heading = "h3" } = Astro.props;
+const { data } = project;
+const service = services.find((item) => item.slug === data.service);
+---
+
+<article class="project-card">
+  <div class="project-copy">
+    <p class="project-meta"><b>{data.client}</b><span>{data.sector}</span></p>
+    <Heading><a href={`/realisations/${project.id}/`}>{data.title}</a></Heading>
+    <p class="project-summary">{data.summary}</p>
+    {data.results.length > 0 && (
+      <dl>{data.results.slice(0, 2).map((result) => <div><dt>{result.label}</dt><dd>{result.value}</dd></div>)}</dl>
+    )}
+    <p class="project-foot"><span>{service?.name}</span><span class="project-more" aria-hidden="true">Lire l’histoire <ArrowUpRight size={18} /></span></p>
+  </div>
+  <div class="project-visual"><ProjectCover project={project} /></div>
+</article>
+
+<style>
+  .project-card { position: relative; display: grid; grid-template-columns: 1fr 1.15fr; min-height: 480px; overflow: hidden; border: 1px solid var(--line); border-radius: 24px; background: white; box-shadow: 0 -12px 40px -20px #0b255033; }
+  .project-copy { display: flex; flex-direction: column; padding: 40px; }
+  .project-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 15px; } .project-meta b { font-weight: 600; } .project-meta span { color: var(--muted); }
+  :is(h2, h3) { margin-top: 26px; font-size: clamp(29px, 3.2vw, 43px); line-height: 1.08; letter-spacing: -.042em; font-weight: 620; }
+  :is(h2, h3) a::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 24px; }
+  :is(h2, h3) a:focus-visible { outline: none; } :is(h2, h3) a:focus-visible::after { outline: 3px solid var(--accent); outline-offset: -5px; }
+  .project-summary { margin-top: 18px; color: var(--muted); font-size: 17px; line-height: 1.6; }
+  dl { display: flex; gap: 36px; margin: 28px 0; } dl div { display: flex; flex-direction: column-reverse; } dt { max-width: 150px; margin-top: 4px; color: var(--muted); font-size: 14px; line-height: 1.4; } dd { margin: 0; color: var(--accent); font-size: 36px; font-weight: 650; line-height: 1; letter-spacing: -.045em; }
+  .project-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: auto; padding-top: 22px; border-top: 1px solid var(--border); color: var(--muted); font-size: 15px; }
+  .project-more { display: inline-flex; align-items: center; gap: 8px; color: var(--accent); font-weight: 600; white-space: nowrap; }
+  .project-visual { min-height: 320px; overflow: hidden; } .project-visual > :global(.cover) { transition: transform 600ms var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) { .project-card:hover .project-visual > :global(.cover) { transform: scale(1.03); } }
+  @media (max-width: 900px) { .project-card { grid-template-columns: 1fr; min-height: 0; } .project-visual { order: -1; min-height: 240px; } .project-copy { padding: 28px 24px; } }
+</style>

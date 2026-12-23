@@ -1,0 +1,181 @@
+---
+import { ArrowRight, Check } from "@lucide/astro";
+import { integrations, site } from "../config/site";
+import { services } from "../data/services";
+
+interface Props {
+  /** Preselects a service and hides the choice: used on service pages. */
+  service?: string;
+  id?: string;
+}
+const { service, id = "contact-form" } = Astro.props;
+const endpoint = integrations.formEndpoint;
+const budgets = ["Moins de 2 000 €", "2 000 à 5 000 €", "5 000 à 15 000 €", "Plus de 15 000 €"];
+---
+
+<form
+  class="lead-form"
+  id={id}
+  data-lead-form
+  data-endpoint={endpoint}
+  data-email={site.email}
+  action={endpoint ?? `mailto:${site.email}`}
+  method="post"
+  enctype={endpoint ? undefined : "text/plain"}
+>
+  <div class="form-fields">
+    {service ? (
+      <input type="hidden" name="projet" value={service} />
+    ) : (
+      <fieldset>
+        <legend>Votre projet</legend>
+        <div class="chips">
+          {[...services.map((item) => item.name), "Je ne sais pas encore"].map((name, index) => (
+            <label><input type="radio" name="projet" value={name} checked={index === 0} /><span>{name}</span></label>
+          ))}
+        </div>
+      </fieldset>
+    )}
+    <div class="form-row">
+      <div class="field">
+        <label for={`${id}-name`}>Votre nom</label>
+        <input id={`${id}-name`} name="nom" type="text" autocomplete="name" required />
+      </div>
+      <div class="field">
+        <label for={`${id}-email`}>Votre e-mail</label>
+        <input id={`${id}-email`} name="email" type="email" autocomplete="email" placeholder="nom@entreprise.fr" required />
+      </div>
+    </div>
+    <div class="field">
+      <label for={`${id}-message`}>Votre besoin, en quelques lignes</label>
+      <textarea id={`${id}-message`} name="message" rows={service ? 4 : 5} required placeholder="Votre activité, ce que vous voulez améliorer, une date en tête…"></textarea>
+    </div>
+    {!service && (
+      <div class="field">
+        <label for={`${id}-budget`}>Budget envisagé <span>(facultatif)</span></label>
+        <select id={`${id}-budget`} name="budget">
+          <option value="">Je ne sais pas encore</option>
+          {budgets.map((budget) => <option>{budget}</option>)}
+        </select>
+      </div>
+    )}
+    <div class="trap" aria-hidden="true">
+      <label>Ne pas remplir<input name="_gotcha" type="text" tabindex="-1" autocomplete="off" /></label>
+    </div>
+    <button class="button button-primary form-submit" type="submit">
+      <span>{endpoint ? "Envoyer ma demande" : "Préparer mon e-mail"}</span>
+      <ArrowRight size={18} aria-hidden="true" />
+    </button>
+    <p class="form-note">
+      {endpoint
+        ? "Vos informations servent uniquement à répondre à votre demande."
+        : "Le message s’ouvre dans votre messagerie, prêt à envoyer."}{" "}
+      <a href="/confidentialite/">Confidentialité</a>
+    </p>
+  </div>
+  <div class="form-status" role="status" tabindex="-1" data-form-status></div>
+  <template data-form-sent>
+    <span class="status-icon"><Check size={26} aria-hidden="true" /></span>
+    <strong>Demande bien reçue.</strong>
+    <p>Merci. On la lit et on vous répond par e-mail.</p>
+  </template>
+</form>
+
+<style>
+  .lead-form { position: relative; padding: 30px; border: 1px solid var(--line); border-radius: 20px; background: white; color: var(--text); box-shadow: var(--shadow-lg); text-align: start; }
+  .form-fields { display: grid; gap: 20px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+  legend, .field label { display: block; padding: 0; margin-bottom: 8px; font-size: 15px; font-weight: 550; }
+  .field label span { color: var(--muted); font-weight: 400; }
+  .field :is(input, textarea, select) { display: block; width: 100%; min-height: 50px; padding: 12px 14px; border: 1px solid #b9c8dd; border-radius: 10px; background: #fbfcff; color: var(--text); font: 16px/1.5 var(--font-sans); transition: border-color 150ms, box-shadow 150ms; }
+  .field textarea { resize: vertical; }
+  .field ::placeholder { color: #6b7a92; }
+  .field :is(input, textarea, select):focus { outline: 2px solid transparent; border-color: var(--accent); box-shadow: 0 0 0 3px #1554ed26; }
+  .field :user-invalid { border-color: #b3261e; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips label { position: relative; cursor: pointer; }
+  .chips input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .chips span { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 14px; border: 1px solid #c7d3e4; border-radius: 10px; font-size: 15px; transition: background-color 150ms, border-color 150ms, color 150ms; }
+  .chips input:checked + span { border-color: var(--accent); background: var(--accent); color: white; }
+  .chips input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .form-submit { width: 100%; min-height: 54px; font-size: 16px; }
+  .form-submit[disabled] { opacity: .7; cursor: progress; }
+  .form-note { color: var(--muted); font-size: 14px; line-height: 1.5; text-align: center; }
+  .form-note a { text-decoration: underline; text-underline-offset: 3px; }
+  .trap { position: absolute; left: -9999px; }
+  .form-status { outline: none; }
+  .form-status:not(:empty) { margin-top: 18px; padding: 14px 16px; border-radius: 10px; background: var(--accent-soft); font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
+  .form-status[data-state="error"] { background: #fdeeec; color: #8c1d18; }
+  .form-status :global(a) { text-decoration: underline; text-underline-offset: 3px; }
+  .lead-form[data-sent] .form-fields { display: none; }
+  .lead-form[data-sent] .form-status { display: grid; justify-items: center; margin: 0; padding: 60px 20px; background: none; text-align: center; font-size: 17px; color: var(--muted); }
+  .form-status :global(strong) { margin-top: 18px; color: var(--text); font-size: 27px; letter-spacing: -.03em; }
+  .form-status :global(p) { margin-top: 8px; }
+  .form-status :global(.status-icon) { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--accent); color: white; }
+  @media (hover: hover) { .chips label:hover input:not(:checked) + span { border-color: var(--accent); background: var(--accent-soft); } }
+  @media (max-width: 600px) {
+    .lead-form { padding: 22px 18px; }
+    .form-row { grid-template-columns: 1fr; gap: 20px; }
+  }
+</style>
+
+<script>
+  // Campaign parameters are read from the current URL only: nothing is stored on the visitor's device.
+  const CAMPAIGN = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid"];
+
+  document.querySelectorAll<HTMLFormElement>("[data-lead-form]").forEach((form) => {
+    const status = form.querySelector<HTMLElement>("[data-form-status]")!;
+    const submit = form.querySelector<HTMLButtonElement>("[type=submit]")!;
+    const { endpoint, email } = form.dataset;
+
+    const show = (state: string, message: string) => {
+      status.dataset.state = state;
+      status.innerHTML = message;
+    };
+    const mailLink = `<a href="mailto:${email}">${email}</a>`;
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
+      if (data._gotcha) return;
+      delete data._gotcha;
+
+      if (!endpoint) {
+        const body = [
+          data.message, "",
+          `Projet : ${data.projet}`,
+          ...(data.budget ? [`Budget : ${data.budget}`] : []),
+          `Nom : ${data.nom}`,
+          `E-mail : ${data.email}`,
+        ].join("\r\n");
+        location.href = `mailto:${email}?subject=${encodeURIComponent(`Projet : ${data.projet}`)}&body=${encodeURIComponent(body)}`;
+        show("info", `Votre message est prêt dans votre messagerie : il reste à l’envoyer. Rien ne s’est ouvert ? Écrivez-nous à ${mailLink}.`);
+        return;
+      }
+
+      const params = new URLSearchParams(location.search);
+      for (const key of CAMPAIGN) if (params.has(key)) data[key] = params.get(key)!;
+      data.page = location.pathname;
+
+      submit.disabled = true;
+      try {
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify(data),
+        });
+        if (!response.ok) throw new Error(String(response.status));
+        form.dataset.sent = "";
+        status.dataset.state = "sent";
+        status.replaceChildren(form.querySelector<HTMLTemplateElement>("[data-form-sent]")!.content.cloneNode(true));
+        status.focus();
+        document.dispatchEvent(new CustomEvent("inlinea:lead"));
+      } catch {
+        show("error", `Envoi impossible. Vérifiez votre connexion et réessayez, ou écrivez-nous à ${mailLink}.`);
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  });
+</script>
