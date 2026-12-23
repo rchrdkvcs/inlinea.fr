@@ -3,7 +3,7 @@ import Breadcrumb from "../components/Breadcrumb.astro";
 import Commitments from "../components/Commitments.astro";
 import ContactSection from "../components/ContactSection.astro";
 import StudioMap from "../components/StudioMap.astro";
-import Waves from "../components/Waves.astro";
+import Skyline from "../components/Skyline.astro";
 import Layout from "../layouts/Layout.astro";
 const breadcrumb = [{ name: "Le studio", href: "/studio/" }];
 const values = [
@@ -16,9 +16,10 @@ const values = [
   title="Studio web indépendant à Rennes | Inlinea"
   description="Inlinea, studio indépendant de design et développement web à Rennes. Un seul interlocuteur pour concevoir et développer votre projet numérique."
   breadcrumb={breadcrumb}
+  blue
 >
-  <section class="page-hero">
-    <Waves />
+  <section class="page-hero blue">
+    <Skyline calm />
     <div class="container">
       <Breadcrumb items={breadcrumb} />
       <h1>L’esprit indépendant. <span class="accent">Le sens du collectif.</span></h1>

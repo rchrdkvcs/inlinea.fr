@@ -3,6 +3,8 @@ import { ArrowUpRight, Menu, X } from "@lucide/astro";
 import Brand from "./Brand.astro";
 import { getProjects } from "../lib/projects";
 
+interface Props { blue?: boolean }
+const { blue = false } = Astro.props;
 const hasProjects = (await getProjects()).length > 0;
 const links = [
   { href: "/#services", label: "Expertises" },
@@ -13,7 +15,7 @@ const links = [
 const isCurrent = (href: string) => !href.includes("#") && Astro.url.pathname.startsWith(href);
 ---
 
-<header class="site-header">
+<header class:list={["site-header", { "is-blue": blue }]}>
   <div class="container nav-wrap">
     <Brand />
     <nav class="desktop-nav" aria-label="Navigation principale">
@@ -46,10 +48,16 @@ const isCurrent = (href: string) => !href.includes("#") && Astro.url.pathname.st
 
 <style>
   .site-header { position: sticky; top: 0; z-index: 20; height: 68px; background: white; view-transition-name: header; }
+  .site-header { transition: background-color 200ms ease, color 200ms ease; }
+  .is-blue { background: var(--accent); color: white; }
+  .is-blue :global(:is(.brand svg, .brand-period)) { color: white; }
+  .is-blue .header-cta { background: white; color: var(--text); }
+  .is-blue :is(a, summary):focus-visible { outline-color: white; }
   .nav-wrap { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 67px; gap: 24px; }
   .desktop-nav { display: flex; gap: 12px; white-space: nowrap; }
   .desktop-nav a { display: inline-flex; align-items: center; min-height: 40px; padding-inline: 14px; font-size: 15px; font-weight: 480; transition: background-color 150ms, color 150ms; }
   .desktop-nav a[aria-current] { color: var(--accent); }
+  .is-blue .desktop-nav a[aria-current] { color: white; text-decoration: underline; text-underline-offset: 8px; }
   .header-actions { grid-column: -2; justify-self: end; display: flex; align-items: center; gap: 8px; }
   .header-cta { min-height: 42px; padding: 8px 16px; font-size: 14px; gap: 10px; white-space: nowrap; }
   .mobile-menu { display: none; }
@@ -57,15 +65,21 @@ const isCurrent = (href: string) => !href.includes("#") && Astro.url.pathname.st
   .mobile-menu summary::-webkit-details-marker { display: none; }
   .mobile-menu .menu-close-icon, .mobile-menu[open] .menu-open-icon { display: none; }
   .mobile-menu[open] .menu-close-icon { display: block; }
-  .mobile-menu[open] summary { background: var(--accent-soft); color: var(--accent); }
-  .mobile-nav { position: absolute; inset: 67px 0 auto; padding: 12px 20px 16px; background: white; border-bottom: 1px solid var(--border); box-shadow: 0 20px 30px #101e3914; }
+  .mobile-menu[open] summary { background: white; color: var(--text); }
+  .mobile-nav { color: var(--text); position: absolute; inset: 67px 0 auto; padding: 12px 20px 16px; background: white; border-bottom: 1px solid var(--border); box-shadow: 0 20px 30px #00000014; }
   .mobile-nav a { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 10px 12px; font-size: 17px; font-weight: 500; }
   .mobile-nav a svg { color: var(--accent); }
   @media (hover: hover) {
     .desktop-nav a:hover, .mobile-nav a:hover, .mobile-menu summary:hover { color: var(--accent); }
+    .is-blue .desktop-nav a:hover { color: #bcc6ff; } .is-blue .mobile-menu:not([open]) summary:hover { color: white; } .is-blue .header-cta:hover { background: #e3e7ff; }
   }
   @media (max-width: 900px) {
-    .nav-wrap { grid-template-columns: 1fr auto; gap: 12px; }
+    .site-header { transition: background-color 200ms ease, color 200ms ease; }
+  .is-blue { background: var(--accent); color: white; }
+  .is-blue :global(:is(.brand svg, .brand-period)) { color: white; }
+  .is-blue .header-cta { background: white; color: var(--text); }
+  .is-blue :is(a, summary):focus-visible { outline-color: white; }
+  .nav-wrap { grid-template-columns: 1fr auto; gap: 12px; }
     .desktop-nav { display: none; }
     .mobile-menu { display: block; }
   }
@@ -74,6 +88,12 @@ const isCurrent = (href: string) => !href.includes("#") && Astro.url.pathname.st
 </style>
 
 <script>
+  // The header leaves its blue as soon as the opening section has scrolled past it.
+  const header = document.querySelector<HTMLElement>(".site-header.is-blue");
+  const opening = document.querySelector<HTMLElement>("main > .blue");
+  if (header && opening)
+    new IntersectionObserver(([entry]) => header.classList.toggle("is-blue", entry.isIntersecting), { rootMargin: "-67px 0px 0px 0px" }).observe(opening);
+
   const menu = document.querySelector<HTMLDetailsElement>(".mobile-menu");
   const trigger = menu?.querySelector("summary");
   const close = () => { if (menu) menu.open = false; };

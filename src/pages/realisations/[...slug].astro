@@ -5,7 +5,7 @@ import Breadcrumb from "../../components/Breadcrumb.astro";
 import ContactSection from "../../components/ContactSection.astro";
 import ProjectCard from "../../components/ProjectCard.astro";
 import ProjectCover from "../../components/ProjectCover.astro";
-import Waves from "../../components/Waves.astro";
+import Skyline from "../../components/Skyline.astro";
 import { serviceHref, services } from "../../data/services";
 import Layout from "../../layouts/Layout.astro";
 import { getProjects } from "../../lib/projects";
@@ -38,9 +38,10 @@ const breadcrumb = [
   type={project ? "article" : "website"}
   noindex={data?.draft ?? projects.every((item) => item.data.draft)}
   breadcrumb={breadcrumb}
+  blue={!data}
 >
-  <section class="page-hero">
-    {!data && <Waves />}
+  <section class:list={["page-hero", { blue: !data }]}>
+    {!data && <Skyline calm />}
     <div class="container">
       <Breadcrumb items={breadcrumb} />
       {data ? (
@@ -94,7 +95,7 @@ const breadcrumb = [
 
 <style>
   .story-client { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 24px; font-size: 18px; font-weight: 540; } .story-client span { color: var(--muted); font-weight: 400; }
-  .list { padding-top: 0; } .list .container { display: grid; grid-template-columns: 1fr 1fr; gap: 128px 48px; }
+  .list .container { display: grid; grid-template-columns: 1fr 1fr; gap: 128px 48px; }
   .story-cover { height: 640px; overflow: hidden; }
   .story { display: grid; grid-template-columns: 300px minmax(0, 720px); gap: 112px; padding-block: 112px calc(var(--section) / 2); align-items: start; }
   aside { position: sticky; top: 110px; }

@@ -8,7 +8,7 @@ import Process from "../components/Process.astro";
 import ProjectCard from "../components/ProjectCard.astro";
 import Services from "../components/Services.astro";
 import StudioMap from "../components/StudioMap.astro";
-import Waves from "../components/Waves.astro";
+import Skyline from "../components/Skyline.astro";
 import Layout from "../layouts/Layout.astro";
 import { getProjects } from "../lib/projects";
 
@@ -26,14 +26,15 @@ const faqs = [
 <Layout
   title="Création de sites et applications web à Rennes | Inlinea"
   description="Studio web indépendant à Rennes : création de sites internet, applications web et outils métier sur mesure. Un seul interlocuteur, un devis détaillé."
+  blue
 >
-  <section class="hero" aria-labelledby="hero-title">
-    <Waves />
+  <section class="hero blue" aria-labelledby="hero-title">
+    <Skyline />
     <div class="container">
       <h1 id="hero-title">
         <span class="hero-kicker">Création de sites et d’applications web à Rennes</span>
         <span class="hero-line">Des sites qui vendent.</span>
-        <span class="hero-line accent">Des outils qui simpli<span class="kern">f</span>ient.</span>
+        <span class="hero-line">Des outils qui simpli<span class="kern">f</span>ient.</span>
       </h1>
       <p class="hero-description">
         Inlinea conçoit et développe votre site, votre application ou votre outil métier.
@@ -90,13 +91,13 @@ const faqs = [
 </Layout>
 
 <style>
-  .hero { position: relative; isolation: isolate; padding-block: clamp(72px, 9.5vw, 152px) calc(var(--section) / 2); }
+  .hero { position: relative; isolation: isolate; padding-top: clamp(72px, 8vw, 128px); text-align: center; }
   h1 { font-weight: 540; }
-  .hero-kicker { display: block; margin-bottom: 28px; color: var(--muted); font-size: 18px; line-height: 1.4; letter-spacing: -.01em; }
+  .hero-kicker { display: block; margin-bottom: 28px; color: #e3e7ff; font-size: 18px; line-height: 1.4; letter-spacing: -.01em; }
   .hero-line { display: block; font-size: clamp(42px, 6.3vw, 92px); line-height: 1.02; letter-spacing: -.036em; }
   .kern { letter-spacing: .02em; }
-  .hero-description { max-width: 540px; margin-top: 40px; color: #3d4f6d; font-size: 20px; line-height: 1.6; }
-  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 44px; }
+  .hero-description { max-width: 540px; margin: 36px auto 0; color: #e3e7ff; text-wrap: balance; font-size: 20px; line-height: 1.6; }
+  .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 44px; }
   .hero-actions .button { min-height: 56px; padding-inline: 26px; }
   @media (prefers-reduced-motion: no-preference) {
     .hero .container > * { animation: rise 800ms var(--ease-out) backwards; }
@@ -114,7 +115,7 @@ const faqs = [
     .studio-grid { grid-template-columns: 1fr; gap: 64px; }
   }
   @media (max-width: 600px) {
-    .hero-kicker { margin-bottom: 22px; font-size: 16px; padding-inline-end: 40px; }
+    .hero-kicker { margin-bottom: 22px; font-size: 16px; }
     .hero-line { font-size: clamp(36px, 11.2vw, 62px); }
     .hero-line + .hero-line { margin-top: 4px; }
     .hero-description { margin-top: 28px; font-size: 18px; }

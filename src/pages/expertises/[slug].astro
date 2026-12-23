@@ -5,6 +5,7 @@ import Commitments from "../../components/Commitments.astro";
 import ContactForm from "../../components/ContactForm.astro";
 import Faq from "../../components/Faq.astro";
 import ProjectCard from "../../components/ProjectCard.astro";
+import Skyline from "../../components/Skyline.astro";
 import { site } from "../../config/site";
 import { serviceHref, services, type Service } from "../../data/services";
 import Layout from "../../layouts/Layout.astro";
@@ -25,6 +26,7 @@ const others = services.filter((item) => item.slug !== service.slug);
   title={service.seoTitle}
   description={service.seoDescription}
   breadcrumb={breadcrumb}
+  blue
   schema={[{
     "@type": "Service",
     name: service.name,
@@ -35,7 +37,8 @@ const others = services.filter((item) => item.slug !== service.slug);
     areaServed: ["Rennes", "Bretagne", "France"],
   }]}
 >
-  <section class="page-hero">
+  <section class="page-hero blue">
+    <Skyline calm />
     <div class="container">
       <Breadcrumb items={breadcrumb} />
       <div class="hero-grid">
@@ -101,7 +104,7 @@ const others = services.filter((item) => item.slug !== service.slug);
   .hero-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 96px; align-items: start; }
   .hero-grid h1 { font-size: clamp(38px, 4.5vw, 64px); }
   .hero-grid ul { display: grid; gap: 18px; margin: 48px 0 0; padding: 0; list-style: none; }
-  .hero-grid li { display: flex; gap: 12px; font-size: 18px; font-weight: 500; line-height: 1.4; } .hero-grid li :global(svg) { flex-shrink: 0; margin-top: 3px; color: var(--accent); }
+  .hero-grid li { display: flex; gap: 12px; font-size: 18px; font-weight: 500; line-height: 1.4; } .hero-grid li :global(svg) { flex-shrink: 0; margin-top: 3px; color: var(--spark); }
   .price { margin-top: 30px; font-size: 18px; } .price strong { font-size: 26px; letter-spacing: -.03em; }
   .form-title { margin-bottom: 16px; font-size: 24px; font-weight: 540; letter-spacing: -.028em; }
   .wide { max-width: 860px; }

@@ -40,15 +40,16 @@
 :root {
   --font-sans: "Bricolage Grotesque", Arial, sans-serif;
   --font-mono: "IBM Plex Mono", monospace;
-  --surface: #f4f7fc;
-  --text: #101e39;
-  --muted: #4d5c76;
-  --border: #dce4ef;
-  --line: #c3d4ec;
-  --accent: #1554ed;
-  --accent-hover: #1043c0;
-  --accent-soft: #eaf1ff;
-  --night: #071e43;
+  --surface: #f5f5f4;
+  --text: #0c0c0e;
+  --muted: #5e5e65;
+  --border: #e8e8e6;
+  --line: #d2d2d0;
+  --accent: #1a36f2;
+  --accent-hover: #1028c8;
+  /* Used sparingly, for the one thing to notice. */
+  --spark: #ffb27a;
+  --night: #0b0b0d;
   --section: clamp(136px, 20vw, 320px);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
@@ -67,7 +68,7 @@ body {
 a { color: inherit; text-decoration: none; }
 button, a { -webkit-tap-highlight-color: transparent; }
 :is(a, summary, button):focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
-::selection { background: #c7dcff; color: var(--night); }
+::selection { background: var(--spark); color: var(--text); }
 h1, h2, h3, p { margin: 0; }
 /* The variable font's fi/fl ligatures collide with tight tracking. */
 h1, h2, h3 { text-wrap: balance; font-variant-ligatures: no-common-ligatures; }
@@ -82,7 +83,7 @@ h2 { font-size: clamp(34px, 4.1vw, 56px); line-height: 1.08; letter-spacing: -0.
 .section-copy { max-width: 520px; margin-top: 26px; color: var(--muted); font-size: 19px; line-height: 1.6; }
 .accent { color: var(--accent); }
 /* Second sentence of a heading: same size, quieter. */
-.quiet { display: block; color: #64748f; text-wrap: balance; }
+.quiet { display: block; color: #7c7c83; text-wrap: balance; }
 
 /* Sections are separated by space alone. */
 .section { position: relative; padding-block: calc(var(--section) / 2); }
@@ -110,7 +111,7 @@ main > .section:last-child { padding-bottom: var(--section); }
 .text-link svg { transition: transform 180ms var(--ease-out); }
 @media (hover: hover) {
   .button-primary:hover { background-color: var(--accent-hover); }
-  .button-secondary:hover { background: var(--accent-soft); }
+  .button-secondary:hover { background: var(--surface); }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .text-link:hover svg { transform: translate(2px, -2px); }
@@ -123,6 +124,19 @@ main > .section:last-child { padding-bottom: var(--section); }
     translate: 0 0;
     transition: opacity 650ms var(--reveal-delay, 0ms) var(--ease-out), translate 650ms var(--reveal-delay, 0ms) var(--ease-out);
   }
+}
+
+/* Blue openings, shared by the home page and the main inner pages */
+.blue { background: var(--accent); color: white; }
+.blue + .section { padding-top: calc(var(--section) * 0.75); }
+.blue h1 .accent { color: #bcc6ff; }
+.blue .page-lead { color: #e3e7ff; }
+.blue .button:not(.form-submit) { border-color: transparent; background: white; color: var(--text); }
+.blue .button-secondary.button { background: #ffffff2b; color: white; }
+.blue :is(a, button):not(form *):focus-visible { outline-color: white; }
+@media (hover: hover) {
+  .blue .button:not(.form-submit):hover { background: #e3e7ff; }
+  .blue .button-secondary.button:hover { background: #ffffff40; }
 }
 
 /* Inner pages */

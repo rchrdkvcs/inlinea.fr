@@ -11,6 +11,8 @@ interface Props {
   image?: string;
   type?: "website" | "article";
   noindex?: boolean;
+  /** The page opens on a `.blue` section: the header takes its colour until the visitor scrolls past it. */
+  blue?: boolean;
   /** Trail after "Accueil". The last entry is the current page. */
   breadcrumb?: { name: string; href: string }[];
   /** Extra schema.org nodes for this page. */
@@ -23,6 +25,7 @@ const {
   image = "/social-card.png",
   type = "website",
   noindex = false,
+  blue = false,
   breadcrumb = [],
   schema = [],
 } = Astro.props;
@@ -87,7 +90,7 @@ const graph = [
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content={blue ? "#1a36f2" : "#ffffff"} />
     <script is:inline>document.documentElement.classList.add("js");</script>
     <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/ibm-plex-mono-semibold-latin.woff2" as="font" type="font/woff2" crossorigin />
@@ -109,7 +112,7 @@ const graph = [
   </head>
   <body id="top">
     <a class="skip-link" href="#main">Aller au contenu</a>
-    <Header />
+    <Header blue={blue} />
     <main id="main"><slot /></main>
     <Footer />
     {integrations.googleTagId && <ConsentBanner />}

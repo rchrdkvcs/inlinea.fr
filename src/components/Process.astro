@@ -36,12 +36,12 @@ const steps = [
   ol { margin: 0; padding: 0; list-style: none; }
   .beat { display: flex; flex-direction: column; align-items: start; justify-content: center; max-width: 440px; min-height: 100vh; min-height: 100svh; }
   h2, h3 { font-size: clamp(32px, 3.4vw, 48px); line-height: 1.1; letter-spacing: -.032em; font-weight: 540; }
-  .quiet { color: #8fabd6; }
-  .section-copy { color: #c3d3ea; }
+  .quiet { color: #8b8b93; }
+  .section-copy { color: #bcbcc3; }
   .outcome { display: flex; gap: 12px; margin-top: 28px; font-size: 17px; line-height: 1.4; font-weight: 540; }
-  .outcome :global(svg) { flex-shrink: 0; margin-top: 3px; color: #7ba7ff; }
-  .button { margin-top: 44px; background: white; color: var(--night); }
-  @media (hover: hover) { .button:hover { background: #dbe8ff; } }
+  .outcome :global(svg) { flex-shrink: 0; margin-top: 3px; color: var(--spark); }
+  .button { margin-top: 44px; background: white; color: var(--text); }
+  @media (hover: hover) { .button:hover { background: #e4e4e2; } }
 
   /* Narrow screens: the scene stays on top and the text slides under it. */
   @media (max-width: 900px) {
@@ -56,17 +56,19 @@ const steps = [
   import { createLoop } from "../lib/loop";
 
   // Loose dots line up, draw a wireframe, then fill in as a finished page, following the scroll.
-  type Dot = { x: number; y: number; z: number; alpha: number; size: number; white: boolean };
-  type Block = [x: number, y: number, width: number, height: number, alpha: number, white?: boolean];
+  type Dot = { x: number; y: number; z: number; alpha: number; size: number; tone: number };
+  type Block = [x: number, y: number, width: number, height: number, alpha: number, tone?: number];
   const COUNT = 2600;
+  const COLORS = ["#6577ff", "#ffffff", "#ffb27a"];
+  const WHITE = 1, SPARK = 2;
 
   // The page being built, in a 1.6 × 1 frame centred on the origin.
   const FRAME: Block = [-0.8, -0.5, 1.6, 1, 0.5];
   const BLOCKS: Block[] = [
-    [-0.72, -0.45, 0.13, 0.035, 1, true], [0.3, -0.445, 0.1, 0.02, 0.5], [0.44, -0.445, 0.1, 0.02, 0.5], [0.58, -0.455, 0.14, 0.045, 0.9],
-    [-0.72, -0.29, 0.62, 0.085, 1, true], [-0.72, -0.175, 0.44, 0.085, 1, true],
+    [-0.72, -0.45, 0.13, 0.035, 1, WHITE], [0.3, -0.445, 0.1, 0.02, 0.5], [0.44, -0.445, 0.1, 0.02, 0.5], [0.58, -0.455, 0.14, 0.045, 0.9],
+    [-0.72, -0.29, 0.62, 0.085, 1, WHITE], [-0.72, -0.175, 0.44, 0.085, 1, WHITE],
     [-0.72, -0.045, 0.5, 0.02, 0.45], [-0.72, -0.005, 0.4, 0.02, 0.45],
-    [-0.72, 0.065, 0.24, 0.08, 1],
+    [-0.72, 0.065, 0.24, 0.08, 1, SPARK],
     [0.02, -0.33, 0.7, 0.475, 0.85],
     [-0.72, 0.24, 0.44, 0.2, 0.4], [-0.22, 0.24, 0.44, 0.2, 0.4], [0.28, 0.24, 0.44, 0.2, 0.4],
   ];
@@ -81,8 +83,8 @@ const steps = [
         if (at < length) break;
         at -= length;
       }
-      const [x, y, w, h, , white = false] = block;
-      const dot = { z: 0, alpha, size, white };
+      const [x, y, w, h, , tone = 0] = block;
+      const dot = { z: 0, alpha, size, tone };
       if (at < w) return { ...dot, x: x + at, y };
       if (at < w + h) return { ...dot, x: x + w, y: y + at - w };
       if (at < 2 * w + h) return { ...dot, x: x + 2 * w + h - at, y: y + h };
@@ -93,24 +95,24 @@ const steps = [
   const cloud = Array.from({ length: COUNT }, (): Dot => {
     const angle = Math.random() * Math.PI * 2;
     const radius = 0.12 + Math.pow(Math.random(), 0.7) * 0.85;
-    return { x: Math.cos(angle) * radius, y: Math.sin(angle) * radius * 0.62, z: Math.random() - 0.5, alpha: 0.4 + Math.random() * 0.6, size: 0.005 + Math.random() * 0.005, white: Math.random() < 0.18 };
+    return { x: Math.cos(angle) * radius, y: Math.sin(angle) * radius * 0.62, z: Math.random() - 0.5, alpha: 0.4 + Math.random() * 0.6, size: 0.005 + Math.random() * 0.005, tone: Math.random() < 0.2 ? WHITE : Math.random() < 0.05 ? SPARK : 0 };
   });
 
   const COLUMNS = 65;
   const grid = Array.from({ length: COUNT }, (_, i): Dot => {
     const column = i % COLUMNS, row = Math.floor(i / COLUMNS);
     const major = column % 8 === 0 && row % 8 === 3;
-    return { x: (column / (COLUMNS - 1) - 0.5) * 1.6, y: (row / (COUNT / COLUMNS - 1) - 0.5) * 1, z: 0, alpha: major ? 1 : 0.6, size: major ? 0.013 : 0.006, white: major };
+    return { x: (column / (COLUMNS - 1) - 0.5) * 1.6, y: (row / (COUNT / COLUMNS - 1) - 0.5) * 1, z: 0, alpha: major ? 1 : 0.6, size: major ? 0.013 : 0.006, tone: major ? WHITE : 0 };
   });
 
   const wireframe = outline([FRAME, ...BLOCKS], COUNT, 0.005, 0.8);
 
   const PITCH = 0.0178;
   const filled: Dot[] = [];
-  for (const [x, y, w, h, alpha, white = false] of BLOCKS) {
+  for (const [x, y, w, h, alpha, tone = 0] of BLOCKS) {
     const columns = Math.max(1, Math.round(w / PITCH)), rows = Math.max(1, Math.round(h / PITCH));
     for (let i = 0; i < columns * rows; i++)
-      filled.push({ x: x + (((i % columns) + 0.5) * w) / columns, y: y + ((Math.floor(i / columns) + 0.5) * h) / rows, z: 0, alpha, size: PITCH * 0.74, white });
+      filled.push({ x: x + (((i % columns) + 0.5) * w) / columns, y: y + ((Math.floor(i / columns) + 0.5) * h) / rows, z: 0, alpha, size: PITCH * 0.74, tone });
   }
   filled.length = Math.min(filled.length, COUNT);
   filled.push(...outline([FRAME], COUNT - filled.length, 0.005, 0.55));
@@ -157,19 +159,19 @@ const steps = [
       const cos = Math.cos(angle), sin = Math.sin(angle);
 
       ctx.clearRect(0, 0, width, height);
-      for (const white of [false, true]) {
-        ctx.fillStyle = white ? "#ffffff" : "#6f9dff";
+      for (let tone = 0; tone < COLORS.length; tone++) {
+        ctx.fillStyle = COLORS[tone];
         for (let i = 0; i < COUNT; i++) {
           const a = shapes[from][i], b = shapes[from + 1][i];
           let t = Math.min(Math.max(advance * 1.45 - delays[i], 0), 1);
           t = t * t * (3 - 2 * t);
-          if ((t < 0.5 ? a.white : b.white) !== white) continue;
+          if ((t < 0.5 ? a.tone : b.tone) !== tone) continue;
           const drift = 0.022 * (1 - Math.min(progress, 1));
           const x = a.x + (b.x - a.x) * t + Math.sin(seconds * 0.5 + phases[i]) * drift;
           const y = a.y + (b.y - a.y) * t + Math.cos(seconds * 0.4 + phases[i]) * drift;
           const z = a.z + (b.z - a.z) * t;
           const depth = 1 / (1 + (x * sin + z * cos) * 0.45);
-          const glow = white ? 1 : 0.86 + 0.14 * Math.sin(x * 5 + y * 3 - seconds * 1.4);
+          const glow = tone ? 1 : 0.86 + 0.14 * Math.sin(x * 5 + y * 3 - seconds * 1.4);
           const size = Math.max((a.size + (b.size - a.size) * t) * unit * depth, 1);
           ctx.globalAlpha = Math.min((a.alpha + (b.alpha - a.alpha) * t) * glow, 1);
           ctx.fillRect(centerX + (x * cos - z * sin) * unit * depth - size / 2, centerY + y * unit * depth - size / 2, size, size);

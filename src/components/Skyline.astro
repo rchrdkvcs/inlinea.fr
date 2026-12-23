@@ -1,0 +1,201 @@
+---
+import { Pause, Play } from "@lucide/astro";
+interface Props { /** Fainter on the left, for pages with a text column over the scene. */ calm?: boolean }
+const { calm = false } = Astro.props;
+---
+
+<div class:list={["skyline", { calm }]} aria-hidden="true"><canvas></canvas></div>
+<button class="motion-toggle" type="button" aria-label="Mettre les animations en pause" hidden>
+  <Pause class="icon-pause" size={16} aria-hidden="true" /><Play class="icon-play" size={16} aria-hidden="true" />
+</button>
+
+<style>
+  .skyline { position: absolute; z-index: -1; inset: 0 0 auto; height: min(1100px, 100%); overflow: hidden; pointer-events: none; }
+  canvas { display: block; width: 100%; height: 100%; }
+  .calm::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--accent) 12%, #1a36f2b3 45%, #1a36f200 75%); }
+  @media (max-width: 1000px) { .calm::after { background: #1a36f2a6; } }
+  .motion-toggle { position: absolute; z-index: 2; inset: 20px 20px auto auto; display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; color: white; cursor: pointer; }
+  .motion-toggle[hidden], .motion-toggle .icon-play { display: none; }
+  .motion-toggle:focus-visible { outline: 3px solid white; outline-offset: -3px; }
+  :global(.motion-paused) .motion-toggle .icon-play { display: block; }
+  :global(.motion-paused) .motion-toggle .icon-pause { display: none; }
+  @media (max-width: 900px) { .motion-toggle { inset: 4px 6px auto auto; } }
+</style>
+
+<script>
+  import { createLoop } from "../lib/loop";
+
+  // A slow walk down an avenue of blocks: the two bars of the logo, repeated to the horizon.
+  const COLUMNS = 13;
+  const ROWS = 46;
+  const host = document.querySelector<HTMLElement>(".skyline");
+  const canvas = host?.querySelector("canvas");
+  const button = document.querySelector<HTMLButtonElement>(".motion-toggle");
+  // WebGL renders into a detached canvas and is copied to a plain sRGB 2D canvas:
+  // an on-screen WebGL layer makes iOS switch the display to EDR, which dims page whites.
+  const source = document.createElement("canvas");
+  const gl = source.getContext("webgl2", { alpha: false, antialias: true, powerPreference: "low-power" });
+  const ctx = canvas?.getContext("2d", { colorSpace: "srgb", alpha: false });
+
+  const vertex = `#version 300 es
+    in vec3 corner; // 0..1 inside the block
+    in vec3 face;   // u, v, shade
+    in vec2 slot;   // signed column, row
+    uniform vec2 size;
+    uniform vec3 camera; // x, height, distance walked
+    uniform float time;
+    uniform float grow;
+    uniform float horizon;
+    uniform highp float ground;
+    out vec2 grid;
+    out float shade;
+    out float depth;
+    out float spark;
+    const float STEP = 1.2;
+    const float FAR = 54.;
+    float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+    void main() {
+      vec3 at;
+      if (ground > .5) {
+        at = vec3((corner.x - .5) * 60., 0., mix(.4, FAR, corner.z));
+        grid = vec2(at.x, at.z + camera.z) / STEP;
+        shade = 0.;
+        spark = 0.;
+      } else {
+        float row = slot.y + floor(camera.z / STEP);
+        float column = abs(slot.x) - 1.;
+        float seed = hash(vec2(slot.x, mod(row, 512.)));
+        float z = slot.y * STEP - mod(camera.z, STEP);
+        // Low along the avenue, taller towards the sides: the middle stays clear for the title.
+        float height = (.22 + column * column * .085) * (.3 + 1.35 * seed);
+        height *= .86 + .14 * sin(time * .55 + seed * 40.);
+        height *= smoothstep(0., 1., grow * 2. - z / FAR);
+        at = vec3(sign(slot.x) * (2.9 + column * STEP + corner.x * .82), corner.y * height, z + corner.z * .82);
+        grid = face.xy;
+        shade = face.z;
+        spark = step(.982, hash(vec2(row, slot.x + 7.))) * step(column, 7.);
+      }
+      depth = at.z;
+      float focal = .6 * max(size.x, 760.);
+      vec2 flat_ = vec2(at.x - camera.x, at.y - camera.y) * focal * 2. / size;
+      gl_Position = vec4(flat_.x, flat_.y + horizon * at.z, 1.012 * at.z - .6, at.z);
+    }`;
+  const fragment = `#version 300 es
+    precision highp float;
+    in vec2 grid;
+    in float shade;
+    in float depth;
+    in float spark;
+    uniform vec3 blue;
+    uniform float ground;
+    uniform vec2 fade; // first and last pixel rows, from the bottom
+    out vec4 color;
+    void main() {
+      vec2 pixel = fwidth(grid);
+      vec2 cell = fract(grid);
+      vec2 near = min(cell, 1. - cell) / pixel;
+      float edge = 1. - smoothstep(.35, 1.35, min(near.x, near.y));
+      edge *= 1. - smoothstep(.12, .5, max(pixel.x, pixel.y));
+      vec3 fill = mix(mix(blue, vec3(1.), shade), vec3(1., .698, .478) * (.8 + shade * 1.4), spark);
+      vec3 ink = mix(fill, vec3(1.), edge * mix(mix(.26, .15, ground), .5, spark));
+      float haze = 1. - smoothstep(9., 50., depth);
+      haze *= smoothstep(0., 240., gl_FragCoord.y - fade.x) * smoothstep(0., 190., fade.y - gl_FragCoord.y);
+      color = vec4(mix(blue, ink, haze), 1.);
+    }`;
+
+  function link(gl: WebGL2RenderingContext) {
+    const program = gl.createProgram()!;
+    for (const [type, code] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) {
+      const shader = gl.createShader(type)!;
+      gl.shaderSource(shader, code);
+      gl.compileShader(shader);
+      gl.attachShader(program, shader);
+    }
+    gl.linkProgram(program);
+    return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : null;
+  }
+
+  // Only the three faces the walker can see: front, street side and top.
+  const FACES: [shade: number, corner: (u: number, v: number) => number[]][] = [
+    [0.05, (u, v) => [u, v, 0]],
+    [0.0, (u, v) => [0, v, u]],
+    [0.16, (u, v) => [u, 1, v]],
+  ];
+
+  const program = gl && link(gl);
+  if (host && canvas && button && gl && ctx && program) {
+    gl.useProgram(program);
+    gl.enable(gl.DEPTH_TEST);
+    const attribute = (name: string, size: number, stride: number, offset: number, divisor: number) => {
+      const location = gl.getAttribLocation(program, name);
+      gl.enableVertexAttribArray(location);
+      gl.vertexAttribPointer(location, size, gl.FLOAT, false, stride * 4, offset * 4);
+      gl.vertexAttribDivisor(location, divisor);
+    };
+    const upload = (data: number[]) => {
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+    };
+    const quad = [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]];
+    upload(FACES.flatMap(([shade, corner]) => quad.flatMap(([u, v]) => [...corner(u, v), u, v, shade])));
+    attribute("corner", 3, 6, 0, 0);
+    attribute("face", 3, 6, 3, 0);
+    const slots: number[] = [];
+    for (let row = 0; row < ROWS; row++)
+      for (let column = 1; column <= COLUMNS; column++) slots.push(-column, row, column, row);
+    upload(slots);
+    attribute("slot", 2, 2, 0, 1);
+
+    const uniform = (name: string) => gl.getUniformLocation(program, name);
+    const size = uniform("size"), camera = uniform("camera"), time = uniform("time"), grow = uniform("grow");
+    const horizon = uniform("horizon"), ground = uniform("ground"), fade = uniform("fade");
+    const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+    gl.uniform3fv(uniform("blue"), [1, 3, 5].map((at) => parseInt(accent.slice(at, at + 2), 16) / 255));
+
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    let lost = false;
+    let look = 0;
+    let pointer = 0;
+
+    const still = createLoop(host, (seconds) => {
+      if (lost) return;
+      look += (pointer - look) * 0.04;
+      gl.uniform3f(camera, look, 1.75, seconds * 0.42);
+      gl.uniform1f(time, seconds);
+      gl.uniform1f(grow, reduce.matches ? 1 : 1 - Math.pow(1 - Math.min(seconds / 2.2, 1), 3));
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.uniform1f(ground, 1);
+      gl.drawArraysInstanced(gl.TRIANGLES, 12, 6, 1);
+      gl.uniform1f(ground, 0);
+      gl.drawArraysInstanced(gl.TRIANGLES, 0, 18, slots.length / 2);
+      ctx.drawImage(source, 0, 0);
+    }, 30);
+
+    new ResizeObserver(() => {
+      const width = host.clientWidth, height = host.clientHeight;
+      const scale = Math.min(devicePixelRatio, 1.5);
+      source.width = canvas.width = Math.round(width * scale);
+      source.height = canvas.height = Math.round(height * scale);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clearColor(...([1, 3, 5].map((at) => parseInt(accent.slice(at, at + 2), 16) / 255) as [number, number, number]), 1);
+      gl.uniform2f(size, width, height);
+      gl.uniform2f(fade, 0, canvas.height);
+      // The horizon sits under the title, at the same place whatever the height of the hero.
+      gl.uniform1f(horizon, 1 - (2 * Math.min(height * 0.62, 560)) / height);
+      still();
+    }).observe(host);
+
+    if (matchMedia("(hover: hover) and (pointer: fine)").matches)
+      addEventListener("pointermove", (event) => { pointer = (event.clientX / innerWidth - 0.5) * 0.9; }, { passive: true });
+
+    const toggle = () => { button.hidden = reduce.matches || lost; };
+    toggle();
+    reduce.addEventListener("change", () => { toggle(); still(); });
+    source.addEventListener("webglcontextlost", () => { lost = true; toggle(); });
+    button.addEventListener("click", () => {
+      const paused = document.documentElement.classList.toggle("motion-paused");
+      button.setAttribute("aria-label", paused ? "Relancer les animations" : "Mettre les animations en pause");
+      document.dispatchEvent(new CustomEvent("inlinea:motion"));
+    });
+  }
+</script>

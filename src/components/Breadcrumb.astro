@@ -13,7 +13,8 @@ const { items } = Astro.props;
 <style>
   ol { display: flex; flex-wrap: wrap; margin: 0 0 72px; padding: 0; list-style: none; color: var(--muted); font-size: 14px; }
   li { display: inline-flex; align-items: center; min-height: 32px; }
-  li + li::before { content: "/"; margin-inline: 10px; color: #8a9ab3; }
-  @media (hover: hover) { a:hover { color: var(--accent); } }
+  li + li::before { content: "/"; margin-inline: 10px; opacity: .6; }
+  :global(.blue) ol { color: #e3e7ff; }
+  @media (hover: hover) { a:hover { text-decoration: underline; text-underline-offset: 4px; } }
   @media (max-width: 600px) { ol { margin-bottom: 40px; } }
 </style>
