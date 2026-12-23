@@ -1,21 +1,22 @@
 ---
+import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
 import { ArrowUp, ArrowUpRight, Check } from "@lucide/astro";
-import Breadcrumb from "../../components/Breadcrumb.astro";
 import Commitments from "../../components/Commitments.astro";
 import ContactForm from "../../components/ContactForm.astro";
 import Faq from "../../components/Faq.astro";
 import ProjectCard from "../../components/ProjectCard.astro";
-import Skyline from "../../components/Skyline.astro";
-import { site } from "../../config/site";
-import { serviceHref, services, type Service } from "../../data/services";
+import PageHero from "../../components/PageHero.astro";
+import { absoluteUrl, site } from "../../config/site";
+import { serviceHref, services } from "../../data/services";
 import Layout from "../../layouts/Layout.astro";
 import { getProjects } from "../../lib/projects";
 
-export function getStaticPaths() {
-  return services.map((service) => ({ params: { slug: service.slug }, props: { service } }));
-}
+export const getStaticPaths = (() =>
+  services.map((service) => ({ params: { slug: service.slug }, props: { service } }))) satisfies GetStaticPaths;
 
-const { service } = Astro.props as { service: Service };
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { service } = Astro.props;
 const href = serviceHref(service.slug);
 const project = (await getProjects()).find((item) => item.data.service === service.slug);
 const breadcrumb = [{ name: service.name, href }];
@@ -27,40 +28,59 @@ const others = services.filter((item) => item.slug !== service.slug);
   description={service.seoDescription}
   breadcrumb={breadcrumb}
   blue
-  schema={[{
-    "@type": "Service",
-    name: service.name,
-    serviceType: service.name,
-    description: service.seoDescription,
-    url: new URL(href, site.url).href,
-    provider: { "@id": `${site.url}/#studio` },
-    areaServed: ["Rennes", "Bretagne", "France"],
-  }]}
+  contactHref="#demande"
+  schema={[
+    {
+      "@type": "Service",
+      name: service.name,
+      serviceType: service.name,
+      description: service.seoDescription,
+      url: absoluteUrl(href),
+      provider: { "@id": absoluteUrl("/#studio") },
+      areaServed: [site.city, site.region, "France"],
+    },
+  ]}
 >
-  <section class="page-hero blue">
-    <Skyline calm />
-    <div class="container">
-      <Breadcrumb items={breadcrumb} />
-      <div class="hero-grid">
-        <div>
-          <h1>{service.h1} <span class="accent">{service.h1Accent}</span></h1>
-          <p class="page-lead">{service.intro}</p>
-          <ul>{service.points.map((point) => <li><Check size={20} aria-hidden="true" />{point}</li>)}</ul>
-          {service.startingPrice && <p class="price">À partir de <strong>{service.startingPrice}</strong></p>}
-        </div>
-        <div id="demande">
-          <p class="form-title">Parlez-nous de votre projet</p>
-          <ContactForm service={service.name} />
-        </div>
+  <PageHero breadcrumb={breadcrumb}>
+    <div class="hero-grid">
+      <div>
+        <h1>
+          {service.h1} <span class="accent">{service.h1Accent}</span>
+        </h1>
+        <p class="page-lead">{service.intro}</p>
+        <ul>
+          {service.points.map((point) => (
+            <li>
+              <Check size={20} aria-hidden="true" />
+              {point}
+            </li>
+          ))}
+        </ul>
+        {service.startingPrice && (
+          <p class="price">
+            À partir de <strong>{service.startingPrice}</strong>
+          </p>
+        )}
+      </div>
+      <div id="demande">
+        <p class="form-title">Parlez-nous de votre projet</p>
+        <ContactForm service={service.name} />
       </div>
     </div>
-  </section>
+  </PageHero>
 
   <section class="section" aria-labelledby="problems-title">
     <div class="container">
-      <h2 class="wide" id="problems-title">{service.problemsTitle}</h2>
+      <h2 class="wide" id="problems-title">
+        {service.problemsTitle}
+      </h2>
       <div class="problems">
-        {service.problems.map((problem) => <article data-reveal><h3>{problem.title}</h3><p>{problem.text}</p></article>)}
+        {service.problems.map((problem) => (
+          <article data-reveal>
+            <h3>{problem.title}</h3>
+            <p>{problem.text}</p>
+          </article>
+        ))}
       </div>
     </div>
   </section>
@@ -69,10 +89,18 @@ const others = services.filter((item) => item.slug !== service.slug);
     <div class="container included-grid">
       <div class="included-intro">
         <h2 id="included-title">{service.includedTitle}</h2>
-        <a class="button button-primary" href="#demande">Décrire mon projet <ArrowUp size={18} aria-hidden="true" /></a>
+        <a class="button button-primary" href="#demande">
+          Décrire mon projet <ArrowUp size={18} aria-hidden="true" />
+        </a>
       </div>
       <ol>
-        {service.included.map((item, index) => <li><span>0{index + 1}</span><h3>{item.title}</h3><p>{item.text}</p></li>)}
+        {service.included.map((item, index) => (
+          <li>
+            <span>0{index + 1}</span>
+            <h3>{item.title}</h3>
+            <p>{item.text}</p>
+          </li>
+        ))}
       </ol>
     </div>
   </section>
@@ -81,7 +109,9 @@ const others = services.filter((item) => item.slug !== service.slug);
     <section class="section" aria-labelledby="project-title">
       <div class="container">
         <h2 id="project-title">Ce que ça donne en vrai.</h2>
-        <div class="project"><ProjectCard project={project} wide /></div>
+        <div class="project">
+          <ProjectCard project={project} wide />
+        </div>
       </div>
     </section>
   )}
@@ -92,42 +122,183 @@ const others = services.filter((item) => item.slug !== service.slug);
   <section class="section closing" aria-labelledby="closing-title">
     <div class="container">
       <h2 id="closing-title">On regarde votre projet ensemble ?</h2>
-      <a class="button button-primary" href="#demande">Décrire mon projet <ArrowUp size={18} aria-hidden="true" /></a>
+      <a class="button button-primary" href="#demande">
+        Décrire mon projet <ArrowUp size={18} aria-hidden="true" />
+      </a>
       <nav aria-label="Autres expertises">
-        {others.map((item) => <a href={serviceHref(item.slug)}>{item.name}<ArrowUpRight size={18} aria-hidden="true" /></a>)}
+        {others.map((item) => (
+          <a href={serviceHref(item.slug)}>
+            {item.name}
+            <ArrowUpRight size={18} aria-hidden="true" />
+          </a>
+        ))}
       </nav>
     </div>
   </section>
 </Layout>
 
 <style>
-  .hero-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 96px; align-items: start; }
-  .hero-grid h1 { font-size: clamp(38px, 4.5vw, 64px); }
-  .hero-grid ul { display: grid; gap: 18px; margin: 48px 0 0; padding: 0; list-style: none; }
-  .hero-grid li { display: flex; gap: 12px; font-size: 18px; font-weight: 500; line-height: 1.4; } .hero-grid li :global(svg) { flex-shrink: 0; margin-top: 3px; color: var(--spark); }
-  .price { margin-top: 30px; font-size: 18px; } .price strong { font-size: 26px; letter-spacing: -.03em; }
-  .form-title { margin-bottom: 16px; font-size: 24px; font-weight: 540; letter-spacing: -.028em; }
-  .wide { max-width: 860px; }
-  .problems { display: grid; grid-template-columns: repeat(3, 1fr); gap: 80px; margin-top: 104px; }
-  .problems h3 { font-size: 27px; line-height: 1.2; letter-spacing: -.028em; font-weight: 540; } .problems p { margin-top: 14px; color: var(--muted); font-size: 17px; line-height: 1.65; }
-  .included-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 112px; align-items: start; }
-  .included-intro { position: sticky; top: 130px; } .included-intro .button { margin-top: 44px; }
-  ol { margin: 0; padding: 0; list-style: none; }
-  ol li { display: grid; grid-template-columns: 56px 1fr; gap: 4px 12px; padding: 32px 0; border-bottom: 1px solid var(--border); } ol li:first-child { padding-top: 0; } ol li:last-child { border: 0; }
-  ol span { grid-row: 1 / 3; padding-top: 5px; color: var(--accent); font: 600 15px var(--font-mono); }
-  ol h3 { font-size: 24px; letter-spacing: -.028em; font-weight: 540; } ol p { color: var(--muted); font-size: 17px; line-height: 1.6; }
-  .project { margin-top: 80px; }
-  .closing .button { margin-top: 44px; }
-  .closing nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 48px; margin-top: 136px; }
-  .closing nav a { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 72px; padding: 16px 0; border-top: 1px solid var(--line); font-size: 17px; font-weight: 540; line-height: 1.25; text-align: start; } .closing nav :global(svg) { flex-shrink: 0; color: var(--accent); }
-  @media (hover: hover) { .closing nav a:hover { color: var(--accent); } }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 96px;
+    align-items: start;
+  }
+  .hero-grid h1 {
+    font-size: clamp(38px, 4.5vw, 64px);
+  }
+  .hero-grid ul {
+    display: grid;
+    gap: 18px;
+    margin-top: 48px;
+  }
+  .hero-grid li {
+    display: flex;
+    gap: 12px;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+  .hero-grid li :global(svg) {
+    flex-shrink: 0;
+    margin-top: 3px;
+    color: var(--spark);
+  }
+  .price {
+    margin-top: 30px;
+    font-size: 18px;
+  }
+  .price strong {
+    font-size: 26px;
+    letter-spacing: -0.03em;
+  }
+  .form-title {
+    margin-bottom: 16px;
+    font-size: 24px;
+    font-weight: 540;
+    letter-spacing: -0.028em;
+  }
+  .wide {
+    max-width: 860px;
+  }
+  .problems {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 80px;
+    margin-top: 104px;
+  }
+  .problems h3 {
+    font-size: 27px;
+  }
+  .problems p {
+    margin-top: 14px;
+    color: var(--muted);
+    font-size: 17px;
+    line-height: 1.65;
+  }
+  .included-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 112px;
+    align-items: start;
+  }
+  .included-intro {
+    position: sticky;
+    top: 130px;
+  }
+  .included-intro .button {
+    margin-top: 44px;
+  }
+  ol li {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 4px 12px;
+    padding: 32px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  ol li:first-child {
+    padding-top: 0;
+  }
+  ol li:last-child {
+    border: 0;
+  }
+  ol span {
+    grid-row: 1 / 3;
+    padding-top: 5px;
+    color: var(--accent);
+    font: 600 15px var(--font-mono);
+  }
+  ol h3 {
+    font-size: 24px;
+    line-height: 1.5;
+  }
+  ol p {
+    color: var(--muted);
+    font-size: 17px;
+    line-height: 1.6;
+  }
+  .project {
+    margin-top: 80px;
+  }
+  .closing .button {
+    margin-top: 44px;
+  }
+  .closing nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 48px;
+    margin-top: 136px;
+  }
+  .closing nav a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 72px;
+    padding: 16px 0;
+    border-top: 1px solid var(--line);
+    font-size: 17px;
+    font-weight: 540;
+    line-height: 1.25;
+    text-align: start;
+  }
+  .closing nav :global(svg) {
+    flex-shrink: 0;
+    color: var(--accent);
+  }
+  @media (hover: hover) {
+    .closing nav a:hover {
+      color: var(--accent);
+    }
+  }
   @media (max-width: 1000px) {
-    .hero-grid, .included-grid { grid-template-columns: 1fr; gap: 72px; }
-    .included-intro { position: static; }
-    .closing nav { grid-template-columns: 1fr 1fr; gap: 0 32px; margin-top: 88px; }
+    .hero-grid,
+    .included-grid {
+      grid-template-columns: 1fr;
+      gap: 72px;
+    }
+    .included-intro {
+      position: static;
+    }
+    .closing nav {
+      grid-template-columns: 1fr 1fr;
+      gap: 0 32px;
+      margin-top: 88px;
+    }
   }
   @media (max-width: 800px) {
-    .problems { grid-template-columns: 1fr; gap: 48px; margin-top: 64px; }
+    .problems {
+      grid-template-columns: 1fr;
+      gap: 48px;
+      margin-top: 64px;
+    }
   }
-  @media (max-width: 600px) { .closing nav { grid-template-columns: 1fr; } ol li { grid-template-columns: 40px 1fr; } }
+  @media (max-width: 600px) {
+    .closing nav {
+      grid-template-columns: 1fr;
+    }
+    ol li {
+      grid-template-columns: 40px 1fr;
+    }
+  }
 </style>

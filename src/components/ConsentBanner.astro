@@ -1,5 +1,5 @@
 ---
-import { integrations } from "../config/site";
+import { integrations } from "../config/integrations";
 ---
 
 <div
@@ -17,18 +17,50 @@ import { integrations } from "../config/site";
     <a href="/confidentialite/">Lire la politique de confidentialité</a>
   </p>
   <div>
-    <button class="button button-secondary" type="button" data-consent="denied">Refuser</button>
-    <button class="button button-secondary" type="button" data-consent="granted">Accepter</button>
+    <button class="button button-secondary" type="button" data-consent="denied">
+      Refuser
+    </button>
+    <button class="button button-secondary" type="button" data-consent="granted">
+      Accepter
+    </button>
   </div>
 </div>
 
 <style>
-  .consent { position: fixed; z-index: 40; inset: auto 20px 20px auto; width: min(420px, calc(100% - 40px)); padding: 28px; border: 1px solid var(--line); background: white; box-shadow: 0 24px 48px -24px #00000026; }
-  .consent[hidden] { display: none; }
-  .consent p { color: var(--muted); font-size: 14px; line-height: 1.6; }
-  .consent strong { display: block; margin-bottom: 6px; color: var(--text); font-size: 16px; }
-  .consent a { text-decoration: underline; text-underline-offset: 3px; }
-  .consent div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+  .consent {
+    position: fixed;
+    z-index: 40;
+    inset: auto 20px 20px auto;
+    width: min(420px, calc(100% - 40px));
+    padding: 28px;
+    border: 1px solid var(--line);
+    background: white;
+    box-shadow: 0 24px 48px -24px #00000026;
+  }
+  .consent[hidden] {
+    display: none;
+  }
+  .consent p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .consent strong {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--text);
+    font-size: 16px;
+  }
+  .consent a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .consent div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 18px;
+  }
 </style>
 
 <script>
@@ -80,9 +112,19 @@ import { integrations } from "../config/site";
     }
   }
 
-  const saved = read();
-  if (saved === "granted") load();
-  if (!saved) banner.hidden = false;
+  // Applies the saved choice. Google cannot be unloaded: after a refusal, the page starts again without it.
+  function apply() {
+    const choice = read();
+    banner.hidden = choice !== null;
+    if (choice === "granted") load();
+    else if (loaded) location.reload();
+  }
+  apply();
+  // The choice may have changed in another tab, or since this page went into the back/forward cache.
+  addEventListener("storage", (event) => event.key === KEY && apply());
+  addEventListener("pageshow", (event) => event.persisted && apply());
+
+  let opener: HTMLElement | null = null;
 
   banner.querySelectorAll<HTMLButtonElement>("[data-consent]").forEach((button) =>
     button.addEventListener("click", () => {
@@ -93,16 +135,16 @@ import { integrations } from "../config/site";
         // Storage unavailable: the choice applies to this page only.
       }
       banner.hidden = true;
+      opener?.focus();
       if (choice === "granted") return load();
-      if (loaded) {
-        clearGoogleCookies();
-        location.reload();
-      }
+      clearGoogleCookies();
+      if (loaded) location.reload();
     }),
   );
 
-  document.querySelectorAll("[data-open-consent]").forEach((button) =>
+  document.querySelectorAll<HTMLElement>("[data-open-consent]").forEach((button) =>
     button.addEventListener("click", () => {
+      opener = button;
       banner.hidden = false;
       banner.querySelector("button")?.focus();
     }),

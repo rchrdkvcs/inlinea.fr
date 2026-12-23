@@ -21,26 +21,67 @@ const host: [string, string | null][] = [
 const missing = [...publisher, ...host].filter(([, value]) => !value).map(([label]) => label);
 if (missing.length) console.warn(`[mentions légales] À compléter dans src/config/site.ts : ${missing.join(", ")}`);
 ---
-<Layout title="Mentions légales | Inlinea" description="Éditeur, hébergeur et informations légales du site inlinea.fr." noindex>
+
+<Layout
+  title="Mentions légales | Inlinea"
+  description="Éditeur, hébergeur et informations légales du site inlinea.fr."
+  noindex
+>
   <div class="container prose-page">
     <Breadcrumb items={breadcrumb} />
     <h1>Mentions légales</h1>
     <div class="prose">
-      {[{ title: "Éditeur du site", rows: publisher }, { title: "Hébergeur", rows: host }].map((block) => (
+      {[
+        { title: "Éditeur du site", rows: publisher },
+        { title: "Hébergeur", rows: host },
+      ].map((block) => (
         <>
           <h2>{block.title}</h2>
-          <dl>{block.rows.map(([label, value]) => <div><dt>{label}</dt><dd>{value ?? <mark>À compléter</mark>}</dd></div>)}</dl>
+          <dl>
+            {block.rows.map(([label, value]) => (
+              <div>
+                <dt>{label}</dt>
+                <dd>{value ?? <mark>À compléter</mark>}</dd>
+              </div>
+            ))}
+          </dl>
         </>
       ))}
       <h2>Directeur de la publication</h2>
       <p>{legal.owner ?? <mark>À compléter</mark>}</p>
       <h2>Propriété intellectuelle</h2>
-      <p>Les textes, visuels et éléments graphiques de ce site appartiennent à Inlinea, sauf mention contraire. Les marques et visuels des projets présentés restent la propriété de leurs titulaires.</p>
+      <p>
+        Les textes, visuels et éléments graphiques de ce site appartiennent à Inlinea, sauf mention contraire. Les
+        marques et visuels des projets présentés restent la propriété de leurs titulaires.
+      </p>
     </div>
   </div>
 </Layout>
 <style>
-  dl { margin: 16px 0 0; } dl div { display: grid; grid-template-columns: 160px 1fr; gap: 16px; padding: 13px 0; border-top: 1px solid var(--border); font-size: 17px; line-height: 1.5; }
-  dt { color: var(--muted); } dd { margin: 0; } mark { padding: 3px 8px; background: #ffe3cd; color: #6b3208; }
-  @media (max-width: 600px) { dl div { grid-template-columns: 1fr; gap: 2px; } }
+  dl {
+    margin-top: 16px;
+  }
+  dl div {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    gap: 16px;
+    padding: 13px 0;
+    border-top: 1px solid var(--border);
+    font-size: 17px;
+    line-height: 1.5;
+  }
+  dt {
+    color: var(--muted);
+  }
+  mark {
+    padding: 3px 8px;
+    background: var(--spark-soft);
+    color: var(--spark-ink);
+  }
+  @media (max-width: 600px) {
+    dl div {
+      grid-template-columns: 1fr;
+      gap: 2px;
+    }
+  }
 </style>

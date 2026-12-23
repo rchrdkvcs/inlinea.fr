@@ -1,26 +1,58 @@
 ---
 import { ArrowUpRight, Check } from "@lucide/astro";
 const steps = [
-  { name: "Cadrer.", title: "On pose les bonnes questions.", text: "Votre besoin, vos utilisateurs, vos contraintes. On fixe ensemble un cap et des priorités.", outcome: "Un périmètre écrit et un devis détaillé" },
-  { name: "Concevoir.", title: "On donne forme à votre idée.", text: "Des premières pistes aux prototypes, vous voyez le projet apparaître et vous participez aux choix.", outcome: "Des maquettes validées avant de développer" },
-  { name: "Développer.", title: "On construit pour la suite.", text: "On développe, on teste, on affine. Puis on met en ligne une solution que vous pouvez prendre en main.", outcome: "Un produit testé, en ligne, prêt à servir" },
+  {
+    name: "Cadrer.",
+    title: "On pose les bonnes questions.",
+    text: "Votre besoin, vos utilisateurs, vos contraintes. On fixe ensemble un cap et des priorités.",
+    outcome: "Un périmètre écrit et un devis détaillé",
+  },
+  {
+    name: "Concevoir.",
+    title: "On donne forme à votre idée.",
+    text: "Des premières pistes aux prototypes, vous voyez le projet apparaître et vous participez aux choix.",
+    outcome: "Des maquettes validées avant de développer",
+  },
+  {
+    name: "Développer.",
+    title: "On construit pour la suite.",
+    text: "On développe, on teste, on affine. Puis on met en ligne une solution que vous pouvez prendre en main.",
+    outcome: "Un produit testé, en ligne, prêt à servir",
+  },
 ];
 ---
 
 <section class="process" id="approche" aria-labelledby="process-title" data-process>
-  <div class="track" aria-hidden="true"><div class="stage"><canvas></canvas></div></div>
+  <div class="track" aria-hidden="true">
+    <div class="stage">
+      <canvas></canvas>
+    </div>
+  </div>
   <div class="container">
     <div class="beat" data-beat>
-      <h2 id="process-title">Au départ, une idée. <span class="quiet">À la fin, un outil qui tourne.</span></h2>
-      <p class="section-copy">Entre les deux, trois étapes. À chacune, vous voyez le projet avancer et vous donnez votre avis.</p>
+      <h2 id="process-title">
+        Au départ, une idée. <span class="quiet">À la fin, un outil qui tourne.</span>
+      </h2>
+      <p class="section-copy">
+        Entre les deux, trois étapes. À chacune, vous voyez le projet avancer et vous donnez votre avis.
+      </p>
     </div>
     <ol>
       {steps.map((step, index) => (
         <li class="beat" data-beat>
-          <h3>{step.name} <span class="quiet">{step.title}</span></h3>
+          <h3>
+            {step.name} <span class="quiet">{step.title}</span>
+          </h3>
           <p class="section-copy">{step.text}</p>
-          <p class="outcome"><Check size={18} aria-hidden="true" />{step.outcome}</p>
-          {index === steps.length - 1 && <a class="button" href="/contact/">Décrire mon projet <ArrowUpRight size={18} aria-hidden="true" /></a>}
+          <p class="outcome">
+            <Check size={18} aria-hidden="true" />
+            {step.outcome}
+          </p>
+          {index === steps.length - 1 && (
+            <a class="button" href="#contact">
+              Décrire mon projet <ArrowUpRight size={18} aria-hidden="true" />
+            </a>
+          )}
         </li>
       ))}
     </ol>
@@ -28,85 +60,113 @@ const steps = [
 </section>
 
 <style>
-  .process { position: relative; margin-block: calc(var(--section) / 2); background: var(--night); color: white; }
-  .track { position: absolute; inset: 0; }
-  .stage { position: sticky; top: 0; height: 100vh; height: 100svh; }
-  canvas { display: block; width: 100%; height: 100%; }
-  .container { position: relative; }
-  ol { margin: 0; padding: 0; list-style: none; }
-  .beat { display: flex; flex-direction: column; align-items: start; justify-content: center; max-width: 440px; min-height: 100vh; min-height: 100svh; }
-  h2, h3 { font-size: clamp(32px, 3.4vw, 48px); line-height: 1.1; letter-spacing: -.032em; font-weight: 540; }
-  .quiet { color: #8b8b93; }
-  .section-copy { color: #bcbcc3; }
-  .outcome { display: flex; gap: 12px; margin-top: 28px; font-size: 17px; line-height: 1.4; font-weight: 540; }
-  .outcome :global(svg) { flex-shrink: 0; margin-top: 3px; color: var(--spark); }
-  .button { margin-top: 44px; background: white; color: var(--text); }
-  @media (hover: hover) { .button:hover { background: #e4e4e2; } }
+  .process {
+    position: relative;
+    margin-block: calc(var(--section) / 2);
+    background: var(--night);
+    color: white;
+  }
+  .track {
+    position: absolute;
+    inset: 0;
+  }
+  .stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .container {
+    position: relative;
+  }
+  .beat {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    justify-content: center;
+    max-width: 440px;
+    min-height: 100vh;
+    min-height: 100svh;
+  }
+  h2,
+  h3 {
+    font-size: clamp(32px, 3.4vw, 48px);
+    line-height: 1.1;
+    letter-spacing: -0.032em;
+  }
+  .quiet {
+    color: #8b8b93;
+  }
+  .section-copy {
+    color: #bcbcc3;
+  }
+  .outcome {
+    display: flex;
+    gap: 12px;
+    margin-top: 28px;
+    font-size: 17px;
+    line-height: 1.4;
+    font-weight: 540;
+  }
+  .outcome :global(svg) {
+    flex-shrink: 0;
+    margin-top: 3px;
+    color: var(--spark);
+  }
+  .button {
+    margin-top: 44px;
+    background: white;
+    color: var(--text);
+  }
+  @media (hover: hover) {
+    .button:hover {
+      background: #e4e4e2;
+    }
+  }
 
   /* Narrow screens: the scene stays on top and the text slides under it. */
   @media (max-width: 900px) {
-    .track { display: contents; }
-    .stage { z-index: 1; top: 68px; height: 44vh; height: 44svh; background: linear-gradient(var(--night) 88%, transparent); }
-    .beat { max-width: 520px; min-height: 62vh; min-height: 62svh; justify-content: start; padding-top: 32px; }
-    .beat:last-child { min-height: 0; padding-bottom: 88px; }
+    .track {
+      display: contents;
+    }
+    .stage {
+      z-index: 1;
+      top: var(--header-height);
+      height: 44vh;
+      height: 44svh;
+      background: linear-gradient(var(--night) 88%, transparent);
+    }
+    .beat {
+      max-width: 520px;
+      min-height: 62vh;
+      min-height: 62svh;
+      justify-content: start;
+      padding-top: 32px;
+    }
+    .beat:last-child {
+      min-height: 0;
+      padding-bottom: 88px;
+    }
   }
 </style>
 
 <script>
-  import { createLean, getRenderer, mixColor, rgb, type Block, type Color } from "../lib/blocks";
-  import { clamp, easeOut, mix, smooth } from "../lib/easing";
-  import { createLoop } from "../lib/loop";
-  import { PAGE, PARTS, type Part } from "../lib/page-layout";
-  import { noise, themes } from "../lib/scenes";
-
-  // One block per cell of the page. Loose at first, they line up, draw the plan, then rise as a finished page.
-  const theme = themes.dark;
-  const white = rgb("#ffffff");
-  const CELL = 0.4;
-  const COLORS: Record<Part, Color> = { logo: white, link: theme.base, title: white, text: rgb("#6b6b75"), action: theme.spark, image: theme.strong, card: rgb("#33333b") };
-  const HEIGHTS: Record<Part, number> = { logo: 0.5, link: 0.4, title: 0.9, text: 0.35, action: 1.5, image: 0.9, card: 0.55 };
-
-  const cells = Array.from({ length: PAGE.columns * PAGE.rows }, (_, index) => {
-    const column = index % PAGE.columns, row = Math.floor(index / PAGE.columns);
-    const found = PARTS.find(([, x, y, w, h]) => column >= x && column < x + w && row >= y && row < y + h);
-    const border = column === 0 || row === 0 || column === PAGE.columns - 1 || row === PAGE.rows - 1;
-    const outline = border || (found && (column === found[1] || column === found[1] + found[3] - 1 || row === found[2] || row === found[2] + found[4] - 1));
-    const [a, b, c, e, tone] = [1, 2, 3, 4, 5].map((seed) => noise(index + 1, seed * 7));
-    // Even spread inside a flattened ball.
-    const angle = a * Math.PI * 2, rise = c * 2 - 1, reach = Math.cbrt(b) * 8.6, flat = reach * Math.sqrt(1 - rise * rise);
-    return {
-      column, row, part: found?.[0], outline,
-      x: (column + 0.5 - PAGE.columns / 2) * CELL, z: (PAGE.rows / 2 - row - 0.5) * CELL,
-      cloud: { x: Math.cos(angle) * flat, y: rise * reach * 0.58 + 0.5, z: Math.sin(angle) * flat, size: 0.1 + e * e * e * 0.62, spin: (a - 0.5) * 1.4 },
-      loose: tone > 0.95 ? theme.spark : tone > 0.8 ? white : tone > 0.4 ? theme.strong : rgb("#3a3a44"),
-      delay: noise(index, 5) * 0.4,
-    };
-  });
-  type Cell = (typeof cells)[number];
-  type Shape = Required<Block>;
-
-  const shapes: ((cell: Cell, seconds: number) => Shape)[] = [
-    ({ cloud, loose, delay }, seconds) => ({
-      x: cloud.x, z: cloud.z, y: cloud.y + Math.sin(seconds * 0.6 + delay * 30) * 0.35,
-      w: cloud.size, d: cloud.size, h: cloud.size, turn: cloud.spin * seconds, color: loose,
-    }),
-    ({ x, z, column, row }) => {
-      const major = column % 6 === 3 && row % 6 === 0;
-      return { x, z, y: 0, w: CELL * 0.62, d: CELL * 0.62, h: major ? 0.7 : 0.1, turn: 0, color: major ? white : rgb("#3a3a44") };
-    },
-    ({ x, z, part, outline }) => {
-      const size = CELL * (outline ? 0.94 : 0.2);
-      return { x, z, y: 0, w: size, d: size, h: outline ? 0.34 : 0.04, turn: 0, color: !outline ? rgb("#3a3a44") : part ? mixColor(COLORS[part], theme.strong, part === "link" || part === "card" || part === "text" ? 1 : 0) : rgb("#55555f") };
-    },
-    ({ x, z, part, column, row }, seconds) => {
-      const wave = part === "image" ? 0.75 * Math.sin(column * 0.42 + row * 0.5 - seconds * 1.4) : part === "action" ? 0.2 * Math.sin(seconds * 2) : 0;
-      return { x, z, y: 0, w: CELL, d: CELL, h: part ? HEIGHTS[part] + wave + 0.12 : 0.12, turn: 0, color: part ? COLORS[part] : theme.base };
-    },
-  ];
+  import { getRenderer } from "../lib/blocks";
+  import { clamp, easeOut, mix } from "../lib/math";
+  import { createLoop } from "../lib/motion";
+  import { buildPage } from "../lib/page-blocks";
+  import { createLean } from "../lib/pointer";
+  import { themes } from "../lib/themes";
+  import { fitCanvas } from "../lib/webgl";
 
   const section = document.querySelector<HTMLElement>("[data-process]");
   const canvas = section?.querySelector("canvas");
-  if (section && canvas && getRenderer()) {
+  if (section && canvas) {
     const beats = [...section.querySelectorAll<HTMLElement>("[data-beat]")];
     const wide = matchMedia("(min-width: 901px)");
     const lean = createLean();
@@ -127,40 +187,24 @@ const steps = [
       return next - 1 + clamp((between - 0.2) / 0.6);
     };
 
-    const still = createLoop(canvas, (seconds, running) => {
+    const loop = createLoop(canvas, (seconds, running) => {
       const goal = target();
       progress = running ? progress + (goal - progress) * 0.14 : Math.round(goal);
-      const from = Math.min(Math.floor(progress), shapes.length - 2);
-      const advance = progress - from;
-      const blocks = cells.map((cell): Block => {
-        const t = smooth(advance * 1.4 - cell.delay);
-        if (t === 0) return shapes[from](cell, seconds);
-        const b = shapes[from + 1](cell, seconds);
-        if (t === 1) return b;
-        const a = shapes[from](cell, seconds);
-        return {
-          x: mix(a.x, b.x, t), z: mix(a.z, b.z, t), y: mix(a.y, b.y, t) + Math.sin(t * Math.PI) * 0.6,
-          w: mix(a.w, b.w, t), d: mix(a.d, b.d, t), h: mix(a.h, b.h, t),
-          turn: mix(a.turn % (Math.PI / 2), b.turn, t), color: mixColor(a.color, b.color, t),
-        };
-      });
       // Low and turning around the loose idea, then up above the page to read it.
-      const settled = easeOut(progress / 2);
-      getRenderer()?.(canvas, ratio, theme, {
-        yaw: mix(0.2 + seconds * 0.05, 0.56, settled) + (running ? lean() * 0.3 : 0),
-        pitch: mix(0.34, 0.74, settled),
-        center: [0, 0.4, 0],
-        span: wide.matches ? [34, 17.5] : [19.5, 13.5],
-        anchor: wide.matches ? [0.69, 0.54] : [0.5, 0.5],
-      }, blocks);
+      const raised = easeOut(progress / 2);
+      const view = {
+        yaw: mix(0.2 + seconds * 0.05, 0.56, raised) + (running ? lean() * 0.3 : 0),
+        pitch: mix(0.34, 0.74, raised),
+        center: [0, 0.4, 0] as const,
+        span: wide.matches ? ([34, 17.5] as const) : ([19.5, 13.5] as const),
+        anchor: wide.matches ? ([0.69, 0.54] as const) : undefined,
+      };
+      getRenderer()?.(canvas, ratio, themes.dark, view, buildPage(progress, seconds));
     });
-
-    new ResizeObserver(() => {
-      ratio = Math.min(devicePixelRatio, 1.5);
-      canvas.width = Math.round(canvas.clientWidth * ratio);
-      canvas.height = Math.round(canvas.clientHeight * ratio);
-      still();
-    }).observe(canvas);
-    addEventListener("scroll", still, { passive: true });
+    fitCanvas(canvas, 1.5, (value) => {
+      ratio = value;
+      loop.redraw();
+    });
+    addEventListener("scroll", loop.still, { passive: true });
   }
 </script>

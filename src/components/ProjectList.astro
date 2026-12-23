@@ -1,0 +1,53 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { projectsHref, type Project } from "../lib/projects";
+import ContactSection from "./ContactSection.astro";
+import PageHero from "./PageHero.astro";
+import ProjectCard from "./ProjectCard.astro";
+
+interface Props {
+  projects: Project[];
+}
+const { projects } = Astro.props;
+const breadcrumb = [{ name: "Réalisations", href: projectsHref }];
+---
+
+<Layout
+  title="Réalisations : sites et applications web | Inlinea"
+  description="Sites internet, applications web et outils métier réalisés par Inlinea : le problème de départ, les choix faits et ce que ça a changé."
+  noindex={projects.every((project) => project.data.draft)}
+  breadcrumb={breadcrumb}
+  blue
+>
+  <PageHero breadcrumb={breadcrumb}>
+    <h1>Des projets, et ce qu’ils ont changé.</h1>
+    <p class="page-lead">
+      Pour chacun, l’histoire complète : le problème de départ, les décisions prises et le résultat pour le client.
+    </p>
+  </PageHero>
+  <section class="section" aria-label="Liste des réalisations">
+    <div class="container list">
+      {projects.map((project, index) => (
+        <ProjectCard project={project} as="h2" wide={index % 3 === 0} />
+      ))}
+    </div>
+  </section>
+  <ContactSection
+    title="Le prochain projet, c’est le vôtre ?"
+    description="Racontez-nous où vous en êtes. On vous dira franchement ce qu’on peut faire."
+  />
+</Layout>
+
+<style>
+  .list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 128px 48px;
+  }
+  @media (max-width: 900px) {
+    .list {
+      grid-template-columns: 1fr;
+      gap: 88px;
+    }
+  }
+</style>

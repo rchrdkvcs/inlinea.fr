@@ -8,35 +8,88 @@ import { serviceHref, services } from "../data/services";
   {services.map((service, index) => (
     <li class="service" style={`--row:${index + 1}`}>
       <div class="service-copy">
-        <h3><a href={serviceHref(service.slug)}>{service.name}.{" "}<span class="quiet">{service.cardTitle}</span></a></h3>
+        <h3>
+          <a class="card-link" href={serviceHref(service.slug)}>
+            {service.name}. <span class="quiet">{service.cardTitle}</span>
+          </a>
+        </h3>
         <p>{service.cardText}</p>
-        <span class="text-link" aria-hidden="true">Voir l’expertise <ArrowUpRight size={18} /></span>
+        <span class="text-link" aria-hidden="true">
+          Voir l’expertise <ArrowUpRight size={18} />
+        </span>
       </div>
-      <div class="service-art"><Scene name={service.scene} theme={service.theme} /></div>
+      <div class="service-art">
+        <Scene name={service.scene} theme={service.theme} />
+      </div>
     </li>
   ))}
 </ul>
 
 <style>
-  .services { margin: 96px 0 0; padding: 0; list-style: none; }
-  .service { position: relative; }
-  h3 { font-size: clamp(28px, 2.9vw, 40px); line-height: 1.12; letter-spacing: -.03em; font-weight: 540; }
-  h3 a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
-  h3 a:focus-visible { outline: none; }
-  .service:has(a:focus-visible) .service-copy { outline: 3px solid var(--accent); outline-offset: 12px; }
-  p { max-width: 420px; margin: 24px 0 20px; color: var(--muted); font-size: 18px; line-height: 1.6; }
+  .services {
+    margin-top: 96px;
+  }
+  .service {
+    position: relative;
+  }
+  h3 {
+    font-size: clamp(28px, 2.9vw, 40px);
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+  }
+  .service:has(a:focus-visible) .service-copy {
+    outline: 3px solid var(--accent);
+    outline-offset: 12px;
+  }
+  p {
+    max-width: 420px;
+    margin: 24px 0 20px;
+    color: var(--muted);
+    font-size: 18px;
+    line-height: 1.6;
+  }
 
   /* Each visual sticks, then the next one slides over it while the text scrolls by. */
   @media (min-width: 901px) {
-    .services { --height: clamp(420px, calc(100vh - 260px), 600px); display: grid; grid-template: repeat(var(--count), var(--height)) / minmax(0, 5fr) minmax(0, 7fr); column-gap: 96px; row-gap: 112px; }
-    .service { display: contents; }
-    .service-copy { position: relative; grid-area: var(--row) / 1; align-self: center; }
-    .service-art { grid-area: var(--row) / 2 / -1; position: sticky; top: calc(50vh + 34px - var(--height) / 2); height: var(--height); }
+    .services {
+      --height: clamp(420px, calc(100vh - 260px), 600px);
+      display: grid;
+      grid-template: repeat(var(--count), var(--height)) / minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: 96px;
+      row-gap: 112px;
+    }
+    .service {
+      display: contents;
+    }
+    .service-copy {
+      position: relative;
+      grid-area: var(--row) / 1;
+      align-self: center;
+    }
+    .service-art {
+      grid-area: var(--row) / 2 / -1;
+      position: sticky;
+      top: calc(50vh + 34px - var(--height) / 2);
+      height: var(--height);
+    }
   }
   @media (max-width: 900px) {
-    .services { display: grid; gap: 88px; margin-top: 64px; }
-    .service { display: flex; flex-direction: column-reverse; gap: 32px; }
-    .service-art { height: min(76vw, 440px); }
-    p { font-size: 17px; margin-block: 18px 12px; }
+    .services {
+      display: grid;
+      gap: 88px;
+      margin-top: 64px;
+    }
+    .service {
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 32px;
+    }
+    .service-art {
+      height: min(76vw, 440px);
+    }
+    p {
+      font-size: 17px;
+      margin-block: 18px 12px;
+    }
   }
 </style>

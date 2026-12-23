@@ -1,27 +1,62 @@
 ---
 import { Image } from "astro:assets";
-import type { CollectionEntry } from "astro:content";
 import Scene from "./Scene.astro";
-import { services } from "../data/services";
-interface Props { project: CollectionEntry<"projets">; eager?: boolean }
-const { project: { data }, eager = false } = Astro.props;
-const theme = services.find((item) => item.slug === data.service)?.theme ?? "light";
+import { getService } from "../data/services";
+import type { Project } from "../lib/projects";
+
+interface Props {
+  project: Project;
+  eager?: boolean;
+}
+const {
+  project: { data },
+  eager = false,
+} = Astro.props;
 ---
 
 <div class="cover">
   {data.cover ? (
-    <Image src={data.cover} alt={data.coverAlt ?? ""} widths={[600, 1000, 1600]} sizes="(max-width: 900px) 100vw, 760px" loading={eager ? "eager" : "lazy"} />
+    <Image
+      src={data.cover}
+      alt={data.coverAlt ?? ""}
+      widths={[600, 1000, 1600]}
+      sizes="(max-width: 900px) 100vw, 760px"
+      loading={eager ? "eager" : "lazy"}
+    />
   ) : (
     <div class="blank" aria-hidden="true">
-      <Scene name="mark" theme={theme} />
+      <Scene name="mark" theme={getService(data.service).theme} />
       {data.draft && <small>Visuel à venir</small>}
     </div>
   )}
 </div>
 
 <style>
-  .cover { height: 100%; min-height: inherit; overflow: hidden; background: #f5f5f4; }
-  .cover :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
-  .blank { position: relative; height: 100%; min-height: inherit; }
-  small { position: absolute; bottom: 24px; left: 24px; padding: 8px 12px; background: white; color: var(--muted); font: 13px var(--font-mono); }
+  .cover {
+    height: 100%;
+    min-height: inherit;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .cover :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+  .blank {
+    position: relative;
+    height: 100%;
+    min-height: inherit;
+  }
+  small {
+    position: absolute;
+    bottom: 24px;
+    left: 24px;
+    padding: 8px 12px;
+    background: white;
+    color: var(--muted);
+    font: 13px var(--font-mono);
+  }
 </style>

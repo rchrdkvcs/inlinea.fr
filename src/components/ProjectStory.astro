@@ -1,0 +1,183 @@
+---
+import { ArrowUpRight } from "@lucide/astro";
+import { render } from "astro:content";
+import { getService, serviceHref } from "../data/services";
+import Layout from "../layouts/Layout.astro";
+import { projectHref, projectsHref, type Project } from "../lib/projects";
+import Breadcrumb from "./Breadcrumb.astro";
+import ContactSection from "./ContactSection.astro";
+import MotionToggle from "./MotionToggle.astro";
+import ProjectCard from "./ProjectCard.astro";
+import ProjectCover from "./ProjectCover.astro";
+import ProjectMeta from "./ProjectMeta.astro";
+import ProjectResults from "./ProjectResults.astro";
+
+interface Props {
+  project: Project;
+  projects: Project[];
+}
+const { project, projects } = Astro.props;
+const { data } = project;
+const { Content } = await render(project);
+const service = getService(data.service);
+const next = projects.length > 1 ? projects[(projects.indexOf(project) + 1) % projects.length] : null;
+// Projects without a picture show an animated illustration instead.
+const animated = [project, next].some((item) => item && !item.data.cover);
+const breadcrumb = [
+  { name: "Réalisations", href: projectsHref },
+  { name: data.client, href: projectHref(project) },
+];
+---
+
+<Layout
+  title={`${data.client} : ${service.name.toLowerCase()} | Inlinea`}
+  description={data.summary}
+  type="article"
+  noindex={data.draft}
+  breadcrumb={breadcrumb}
+>
+  <section class="page-hero">
+    {animated && <MotionToggle />}
+    <div class="container">
+      <Breadcrumb items={breadcrumb} />
+      <div class="meta">
+        <ProjectMeta project={project} />
+      </div>
+      <h1>{data.title}</h1>
+      <p class="page-lead">{data.summary}</p>
+    </div>
+  </section>
+
+  <div class="container cover">
+    <ProjectCover project={project} eager />
+  </div>
+  <div class="container story">
+    <aside>
+      <ProjectResults results={data.results} large />
+      <dl class="facts">
+        <div>
+          <dt>Mission</dt>
+          <dd>
+            <a href={serviceHref(service.slug)}>{service.name}</a>
+          </dd>
+        </div>
+        <div>
+          <dt>Année</dt>
+          <dd>{data.year}</dd>
+        </div>
+        {data.stack.length > 0 && (
+          <div>
+            <dt>Technologies</dt>
+            <dd>{data.stack.join(", ")}</dd>
+          </div>
+        )}
+      </dl>
+      {data.url && (
+        <a class="text-link" href={data.url} target="_blank" rel="noopener">
+          Voir le projet en ligne <ArrowUpRight size={18} aria-hidden="true" />
+        </a>
+      )}
+    </aside>
+    <div>
+      <div class="prose">
+        <Content />
+      </div>
+      {data.quote && (
+        <figure>
+          <blockquote>« {data.quote.text} »</blockquote>
+          <figcaption>
+            <b>{data.quote.author}</b>
+            {data.quote.role}
+          </figcaption>
+        </figure>
+      )}
+    </div>
+  </div>
+  {next && (
+    <section class="section" aria-labelledby="next-title">
+      <div class="container next">
+        <h2 id="next-title">Le projet suivant</h2>
+        <ProjectCard project={next} wide />
+      </div>
+    </section>
+  )}
+  <ContactSection
+    title="Un problème qui ressemble au vôtre ?"
+    description="Racontez-nous où vous en êtes. On vous dira franchement ce qu’on peut faire."
+  />
+</Layout>
+
+<style>
+  .meta {
+    margin-bottom: 24px;
+  }
+  .cover {
+    height: 640px;
+    overflow: hidden;
+  }
+  .story {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 720px);
+    gap: 112px;
+    padding-block: 112px calc(var(--section) / 2);
+    align-items: start;
+  }
+  aside {
+    position: sticky;
+    top: 110px;
+  }
+  .facts div {
+    padding: 14px 0;
+    border-top: 1px solid var(--border);
+  }
+  .facts dt {
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .facts dd {
+    margin-top: 3px;
+    font-size: 17px;
+    font-weight: 550;
+  }
+  .facts a {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .prose > :global(h2:first-child) {
+    margin-top: 0;
+  }
+  figure {
+    margin-top: 96px;
+  }
+  blockquote {
+    font-size: 32px;
+    line-height: 1.3;
+    letter-spacing: -0.028em;
+    font-weight: 540;
+  }
+  figcaption {
+    margin-top: 20px;
+    color: var(--muted);
+    font-size: 16px;
+  }
+  figcaption b {
+    display: block;
+    color: var(--text);
+  }
+  .next h2 {
+    margin-bottom: 72px;
+  }
+  @media (max-width: 900px) {
+    .story {
+      grid-template-columns: 1fr;
+      gap: 64px;
+      padding-block: 64px calc(var(--section) / 2);
+    }
+    aside {
+      position: static;
+    }
+    .cover {
+      height: 300px;
+    }
+  }
+</style>

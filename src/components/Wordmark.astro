@@ -10,20 +10,31 @@ import { draw, glyphs, WORD } from "../lib/wordmark";
       <stop offset="1" stop-color="#fff" stop-opacity=".04" />
     </linearGradient>
     <g fill="url(#wordmark-fade)">
-      {glyphs.map(({ x, outline }) => <g transform={`translate(${x})`}><path d={draw(outline)} /></g>)}
+      {glyphs.map(({ x, outline }) => (
+        <g transform={`translate(${x})`}>
+          <path d={draw(outline)} />
+        </g>
+      ))}
     </g>
   </svg>
 </div>
 
 <style>
   /* The space above the word is where its letters stretch. */
-  .wordmark { padding-top: clamp(44px, 7vw, 104px); pointer-events: none; }
-  svg { display: block; width: 100%; overflow: visible; }
+  .wordmark {
+    padding-top: clamp(44px, 7vw, 104px);
+    pointer-events: none;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
 </style>
 
 <script>
-  import { clamp, mix, smooth } from "../lib/easing";
-  import { createLoop } from "../lib/loop";
+  import { clamp, mix, smooth } from "../lib/math";
+  import { createLoop } from "../lib/motion";
   import { draw, glyphs, WORD } from "../lib/wordmark";
 
   // Letters rise out of the ground as the end of the page comes into view. Pulling further
@@ -48,7 +59,13 @@ import { draw, glyphs, WORD } from "../lib/wordmark";
       paths[index].setAttribute("d", draw(glyphs[index].outline, Math.max(at, 0)));
       paths[index].setAttribute("transform", `translate(0 ${Math.max(-at, 0).toFixed(1)})`);
     };
-    const spring = (state: (typeof states)[number], target: number, stiffness: number, damping: number, time: number) => {
+    const spring = (
+      state: (typeof states)[number],
+      target: number,
+      stiffness: number,
+      damping: number,
+      time: number,
+    ) => {
       // Short steps keep the spring stable when a frame is late.
       for (let left = time; left > 0; left -= 0.008) {
         const step = Math.min(left, 0.008);
@@ -57,11 +74,14 @@ import { draw, glyphs, WORD } from "../lib/wordmark";
       }
     };
 
-    const still = createLoop(host, (seconds, running) => {
+    createLoop(host, (seconds, running) => {
       if (!running) {
         pull = 0;
         started = false;
-        states.forEach((state, index) => { state.at = state.speed = 0; write(index, 0); });
+        states.forEach((state, index) => {
+          state.at = state.speed = 0;
+          write(index, 0);
+        });
         return;
       }
       const time = seconds - previous;
@@ -83,7 +103,10 @@ import { draw, glyphs, WORD } from "../lib/wordmark";
           // A dot rides on its stem, and lifts off slightly when the stem stops short.
           const stem = states[index - 1];
           spring(state, stem.at, 260, 25, time);
-          if (state.at < stem.at) { state.at = stem.at; state.speed = Math.max(state.speed, stem.speed); }
+          if (state.at < stem.at) {
+            state.at = stem.at;
+            state.speed = Math.max(state.speed, stem.speed);
+          }
         }
         write(index, state.at);
       });
@@ -95,30 +118,46 @@ import { draw, glyphs, WORD } from "../lib/wordmark";
       const box = svg.getBoundingClientRect();
       focus = clamp((clientX - box.left) / box.width);
     };
-    addEventListener("wheel", (event) => {
-      if (event.ctrlKey || event.deltaY <= 0 || !atEnd()) return;
-      held = false;
-      aim(event.clientX);
-      pull = Math.min(pull + event.deltaY * (event.deltaMode ? 24 : 1), 1600);
-    }, { passive: true });
+    addEventListener(
+      "wheel",
+      (event) => {
+        if (event.ctrlKey || event.deltaY <= 0 || !atEnd()) return;
+        held = false;
+        aim(event.clientX);
+        pull = Math.min(pull + event.deltaY * (event.deltaMode ? 24 : 1), 1600);
+      },
+      { passive: true },
+    );
 
     let finger = 0;
-    addEventListener("touchstart", (event) => { finger = event.touches[0].clientY; }, { passive: true });
-    addEventListener("touchmove", (event) => {
-      const { clientX, clientY } = event.touches[0];
-      const moved = finger - clientY;
-      finger = clientY;
-      held = atEnd() && event.touches.length === 1;
-      if (!held) return;
-      aim(clientX);
-      pull = clamp((pull + moved * 2.4) / 1600) * 1600;
-    }, { passive: true });
-    const release = () => { if (held) { held = false; pull = 0; } };
+    addEventListener(
+      "touchstart",
+      (event) => {
+        finger = event.touches[0].clientY;
+      },
+      { passive: true },
+    );
+    addEventListener(
+      "touchmove",
+      (event) => {
+        const { clientX, clientY } = event.touches[0];
+        const moved = finger - clientY;
+        finger = clientY;
+        held = atEnd() && event.touches.length === 1;
+        if (!held) return;
+        aim(clientX);
+        pull = clamp((pull + moved * 2.4) / 1600) * 1600;
+      },
+      { passive: true },
+    );
+    const release = () => {
+      if (held) {
+        held = false;
+        pull = 0;
+      }
+    };
     addEventListener("touchend", release);
     addEventListener("touchcancel", release);
-
-    document.addEventListener("inlinea:motion", still);
-    matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", still);
 
     // Safari shows the page's backdrop when pulled past the end: it must match the footer there.
     new IntersectionObserver(([entry]) => {

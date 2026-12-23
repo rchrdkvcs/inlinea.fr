@@ -1,17 +1,60 @@
 ---
 import Scene from "./Scene.astro";
 ---
+
 <div class="studio-map" aria-hidden="true">
   <Scene name="city" theme="light" />
   <span class="coordinate">48°06′ N — 1°40′ O</span>
-  <p><i></i>Rennes<span>Notre point de départ</span></p>
+  <p>
+    <i></i>Rennes<span>Notre point de départ</span>
+  </p>
 </div>
 
 <style>
-  .studio-map { position: relative; height: 600px; }
-  .coordinate { position: absolute; top: 26px; left: 28px; color: #55555b; font: 12px var(--font-mono); }
-  p { position: absolute; bottom: 28px; left: 28px; display: flex; align-items: center; gap: 12px; padding: 14px 18px; background: white; font-size: 17px; font-weight: 540; }
-  p span { color: var(--muted); font-weight: 400; }
-  i { width: 12px; height: 12px; background: var(--spark); }
-  @media (max-width: 600px) { .studio-map { height: 420px; } .coordinate { top: 20px; left: 20px; } p { bottom: 20px; left: 20px; font-size: 15px; } }
+  .studio-map {
+    position: relative;
+    height: 600px;
+  }
+  .coordinate {
+    position: absolute;
+    top: 26px;
+    left: 28px;
+    color: var(--muted);
+    font: 12px var(--font-mono);
+  }
+  p {
+    position: absolute;
+    bottom: 28px;
+    left: 28px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    background: white;
+    font-size: 17px;
+    font-weight: 540;
+  }
+  p span {
+    color: var(--muted);
+    font-weight: 400;
+  }
+  i {
+    width: 12px;
+    height: 12px;
+    background: var(--spark);
+  }
+  @media (max-width: 600px) {
+    .studio-map {
+      height: 420px;
+    }
+    .coordinate {
+      top: 20px;
+      left: 20px;
+    }
+    p {
+      bottom: 20px;
+      left: 20px;
+      font-size: 15px;
+    }
+  }
 </style>

@@ -1,0 +1,18 @@
+---
+import type { Link } from "../lib/navigation";
+import Breadcrumb from "./Breadcrumb.astro";
+import Skyline from "./Skyline.astro";
+
+interface Props {
+  breadcrumb?: Link[];
+}
+const { breadcrumb } = Astro.props;
+---
+
+<section class="page-hero blue">
+  <Skyline calm />
+  <div class="container">
+    {breadcrumb && <Breadcrumb items={breadcrumb} />}
+    <slot />
+  </div>
+</section>

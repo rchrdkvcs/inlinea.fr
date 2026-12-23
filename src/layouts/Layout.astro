@@ -3,18 +3,22 @@ import "../styles/global.css";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
 import ConsentBanner from "../components/ConsentBanner.astro";
-import { integrations, site } from "../config/site";
+import { Font } from "astro:assets";
+import { integrations } from "../config/integrations";
+import { absoluteUrl, site } from "../config/site";
+import type { Link } from "../lib/navigation";
 
 interface Props {
   title: string;
   description: string;
-  image?: string;
   type?: "website" | "article";
   noindex?: boolean;
   /** The page opens on a `.blue` section: the header takes its colour until the visitor scrolls past it. */
   blue?: boolean;
-  /** Trail after "Accueil". The last entry is the current page. */
-  breadcrumb?: { name: string; href: string }[];
+  /** Where "Décrire mon projet" leads in the header: a page with its own form points to it. */
+  contactHref?: string;
+  /** Trail after "Accueil", for structured data. */
+  breadcrumb?: Link[];
   /** Extra schema.org nodes for this page. */
   schema?: Record<string, unknown>[];
 }
@@ -22,27 +26,27 @@ interface Props {
 const {
   title,
   description,
-  image = "/social-card.png",
   type = "website",
   noindex = false,
   blue = false,
+  contactHref = "/contact/",
   breadcrumb = [],
   schema = [],
 } = Astro.props;
-const canonical = new URL(Astro.url.pathname, site.url);
-const absolute = (path: string) => new URL(path, site.url).href;
+const canonical = absoluteUrl(Astro.url.pathname);
+const socialCard = absoluteUrl("/social-card.png");
 
 const graph = [
   {
     "@type": "ProfessionalService",
-    "@id": absolute("/#studio"),
+    "@id": absoluteUrl("/#studio"),
     name: site.name,
-    url: absolute("/"),
+    url: absoluteUrl("/"),
     email: site.email,
     ...(site.phone && { telephone: site.phone }),
     ...(site.profiles.length && { sameAs: site.profiles }),
-    image: absolute("/social-card.png"),
-    logo: absolute("/favicon.svg"),
+    image: socialCard,
+    logo: absoluteUrl("/favicon.svg"),
     description:
       "Studio indépendant de design et de développement web à Rennes : sites internet, applications web et outils métier sur mesure.",
     address: {
@@ -52,18 +56,18 @@ const graph = [
       addressCountry: "FR",
     },
     areaServed: [
-      { "@type": "City", name: "Rennes" },
-      { "@type": "AdministrativeArea", name: "Bretagne" },
+      { "@type": "City", name: site.city },
+      { "@type": "AdministrativeArea", name: site.region },
       { "@type": "Country", name: "France" },
     ],
   },
   {
     "@type": "WebSite",
-    "@id": absolute("/#website"),
+    "@id": absoluteUrl("/#website"),
     name: site.name,
-    url: absolute("/"),
+    url: absoluteUrl("/"),
     inLanguage: "fr-FR",
-    publisher: { "@id": absolute("/#studio") },
+    publisher: { "@id": absoluteUrl("/#studio") },
   },
   ...(breadcrumb.length
     ? [
@@ -73,7 +77,7 @@ const graph = [
             "@type": "ListItem",
             position: index + 1,
             name: item.name,
-            item: absolute(item.href),
+            item: absoluteUrl(item.href),
           })),
         },
       ]
@@ -91,9 +95,11 @@ const graph = [
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content={blue ? "#1a36f2" : "#ffffff"} />
-    <script is:inline>document.documentElement.classList.add("js");</script>
-    <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/ibm-plex-mono-semibold-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      document.documentElement.classList.add("js");
+    </script>
+    <Font cssVariable="--font-sans" preload />
+    <Font cssVariable="--font-mono" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     {!noindex && <link rel="canonical" href={canonical} />}
     <meta property="og:title" content={title} />
@@ -102,7 +108,7 @@ const graph = [
     <meta property="og:locale" content="fr_FR" />
     <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content={site.name} />
-    <meta property="og:image" content={absolute(image)} />
+    <meta property="og:image" content={socialCard} />
     <meta name="twitter:card" content="summary_large_image" />
     <script
       is:inline
@@ -111,15 +117,23 @@ const graph = [
     />
   </head>
   <body id="top">
-    <a class="skip-link" href="#main">Aller au contenu</a>
-    <Header blue={blue} />
-    <main id="main"><slot /></main>
+    <a class="skip-link" href="#main">
+      Aller au contenu
+    </a>
+    <Header blue={blue} contactHref={contactHref} />
+    <main id="main">
+      <slot />
+    </main>
     <Footer />
     {integrations.googleTagId && <ConsentBanner />}
   </body>
 </html>
 
 <script>
+  import { carryCampaign } from "../lib/campaign";
+
+  carryCampaign();
+
   // Entrances play once. Content stays visible without JavaScript or with reduced motion (see global.css).
   const observer = new IntersectionObserver(
     (entries) => {

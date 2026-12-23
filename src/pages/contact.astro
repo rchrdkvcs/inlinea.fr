@@ -1,11 +1,21 @@
 ---
+import Breadcrumb from "../components/Breadcrumb.astro";
 import ContactSection from "../components/ContactSection.astro";
 import Layout from "../layouts/Layout.astro";
+
+const breadcrumb = [{ name: "Contact", href: "/contact/" }];
 ---
+
 <Layout
   title="Contact et devis pour votre projet web | Inlinea, Rennes"
   description="Décrivez votre projet de site internet, d’application web ou d’outil métier. On vous lit, on en parle, et vous recevez un devis détaillé."
-  breadcrumb={[{ name: "Contact", href: "/contact/" }]}
+  breadcrumb={breadcrumb}
 >
-  <ContactSection as="h1" title="Parlez-nous de votre projet." description="Quelques lignes suffisent. Dites-nous où vous en êtes et ce que vous aimeriez changer." />
+  <ContactSection
+    as="h1"
+    title="Parlez-nous de votre projet."
+    description="Quelques lignes suffisent. Dites-nous où vous en êtes et ce que vous aimeriez changer."
+  >
+    <Breadcrumb items={breadcrumb} />
+  </ContactSection>
 </Layout>

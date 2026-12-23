@@ -1,39 +1,40 @@
-import { mix } from "./easing";
+import type { Color } from "./color";
+import { createDrawing, QUAD } from "./webgl";
 
 /**
  * Draws lit blocks with hairline edges, in the style of the hero. Every illustration shares one
- * WebGL context and is copied to its own plain 2D canvas: browsers limit the number of contexts,
- * and an on-screen WebGL layer makes iOS switch the display to EDR, which dims page whites.
+ * WebGL context, because browsers limit how many a page may open.
  */
-export type Color = readonly [red: number, green: number, blue: number];
 export interface Block {
   /** Centre of the base. x goes right, z goes away from the viewer. */
-  x: number; z: number; y?: number;
-  w: number; d: number; h: number;
+  x: number;
+  z: number;
+  y?: number;
+  w: number;
+  d: number;
+  h: number;
   color: Color;
   /** Rotation around the vertical axis, in radians. */
   turn?: number;
 }
 export interface View {
-  yaw: number; pitch: number;
+  yaw: number;
+  pitch: number;
   /** World point placed at `anchor`, and how many units must fit in the frame. */
-  center: [x: number, y: number, z: number];
-  span: [width: number, height: number];
+  center: readonly [x: number, y: number, z: number];
+  span: readonly [width: number, height: number];
   /** Position in the frame, from the top left corner. Defaults to the middle. */
-  anchor?: [x: number, y: number];
+  anchor?: readonly [x: number, y: number];
   /** Distances from the centre between which blocks dissolve into the background. */
-  haze?: [from: number, to: number];
+  haze?: readonly [from: number, to: number];
 }
 export interface Theme {
   background: Color;
   edge: Color;
   edgeStrength: number;
   /** Light on the top, left and right faces: positive mixes white in, negative black. */
-  light: [top: number, left: number, right: number];
+  light: readonly [top: number, left: number, right: number];
 }
-
-export const rgb = (hex: string): Color => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255) as unknown as Color;
-export const mixColor = (from: Color, to: Color, amount: number): Color => [mix(from[0], to[0], amount), mix(from[1], to[1], amount), mix(from[2], to[2], amount)];
 
 const FLOATS = 10;
 const vertex = `#version 300 es
@@ -95,46 +96,32 @@ function cube() {
     [[-1, 0, 0], (u, v) => [-0.5, v, u - 0.5]],
     [[1, 0, 0], (u, v) => [0.5, v, u - 0.5]],
   ];
-  const quad = [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]];
-  return new Float32Array(faces.flatMap(([normal, corner]) => quad.flatMap(([u, v]) => [...corner(u, v), ...normal, u, v])));
+  return new Float32Array(
+    faces.flatMap(([normal, corner]) => QUAD.flatMap(([u, v]) => [...corner(u, v), ...normal, u, v])),
+  );
 }
 
-function createRenderer() {
-  const source = document.createElement("canvas");
-  const gl = source.getContext("webgl2", { alpha: false, antialias: true, powerPreference: "low-power" });
-  if (!gl) return null;
-  // Mobile browsers drop contexts in the background: the next frame then builds a new one.
-  source.addEventListener("webglcontextlost", () => { renderer = undefined; }, { once: true });
-  const program = gl.createProgram()!;
-  for (const [type, code] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) {
-    const shader = gl.createShader(type)!;
-    gl.shaderSource(shader, code);
-    gl.compileShader(shader);
-    gl.attachShader(program, shader);
-  }
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
-  gl.useProgram(program);
-  gl.enable(gl.DEPTH_TEST);
+/** Paints blocks on a canvas, or is null when WebGL is unavailable: the panel then keeps its plain background. */
+export const getRenderer = createDrawing(vertex, fragment, ({ gl, source, uniform: locate, buffer, attribute }) => {
+  buffer(cube());
+  attribute("corner", 3, { stride: 8 });
+  attribute("normal", 3, { stride: 8, offset: 3 });
+  attribute("edge", 2, { stride: 8, offset: 6 });
+  buffer();
+  attribute("place", 3, { stride: FLOATS, instanced: true });
+  attribute("size", 4, { stride: FLOATS, offset: 3, instanced: true });
+  attribute("tint", 3, { stride: FLOATS, offset: 7, instanced: true });
 
-  const attribute = (name: string, size: number, stride: number, offset: number, divisor: number) => {
-    const location = gl.getAttribLocation(program, name);
-    gl.enableVertexAttribArray(location);
-    gl.vertexAttribPointer(location, size, gl.FLOAT, false, stride * 4, offset * 4);
-    gl.vertexAttribDivisor(location, divisor);
+  const uniform = {
+    view: locate("view"),
+    center: locate("center"),
+    frame: locate("frame"),
+    haze: locate("haze"),
+    light: locate("light"),
+    background: locate("background"),
+    ink: locate("ink"),
+    ratio: locate("ratio"),
   };
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, cube(), gl.STATIC_DRAW);
-  attribute("corner", 3, 8, 0, 0);
-  attribute("normal", 3, 8, 3, 0);
-  attribute("edge", 2, 8, 6, 0);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  attribute("place", 3, FLOATS, 0, 1);
-  attribute("size", 4, FLOATS, 3, 1);
-  attribute("tint", 3, FLOATS, 7, 1);
-
-  const names = ["view", "center", "frame", "haze", "light", "background", "ink", "ratio"] as const;
-  const uniform = Object.fromEntries(names.map((name) => [name, gl.getUniformLocation(program, name)])) as Record<(typeof names)[number], WebGLUniformLocation>;
   let data = new Float32Array(256 * FLOATS);
 
   return (target: HTMLCanvasElement, ratio: number, theme: Theme, view: View, blocks: Block[]) => {
@@ -145,7 +132,9 @@ function createRenderer() {
     if (source.width < width) source.width = width;
     if (source.height < height) source.height = height;
     if (data.length < blocks.length * FLOATS) data = new Float32Array(blocks.length * FLOATS * 2);
-    blocks.forEach(({ x, y = 0, z, w, h, d, turn = 0, color }, index) => data.set([x, y, z, w, h, d, turn, ...color], index * FLOATS));
+    blocks.forEach(({ x, y = 0, z, w, h, d, turn = 0, color }, index) =>
+      data.set([x, y, z, w, h, d, turn, ...color], index * FLOATS),
+    );
 
     const unit = Math.min(width / view.span[0], height / view.span[1]);
     const [anchorX, anchorY] = view.anchor ?? [0.5, 0.5];
@@ -167,17 +156,4 @@ function createRenderer() {
     gl.drawArraysInstanced(gl.TRIANGLES, 0, 30, blocks.length);
     context.drawImage(source, 0, source.height - height, width, height, 0, 0, width, height);
   };
-}
-
-let renderer: ReturnType<typeof createRenderer> | undefined;
-/** Null when WebGL is unavailable: the panel then keeps its plain background. */
-export const getRenderer = () => (renderer === undefined ? (renderer = createRenderer()) : renderer);
-
-/** Pointer position across the window, from -0.5 to 0.5, eased. Blocks lean towards it like the hero. */
-let pointer = 0;
-if (matchMedia("(hover: hover) and (pointer: fine)").matches)
-  addEventListener("pointermove", (event) => { pointer = event.clientX / innerWidth - 0.5; }, { passive: true });
-export const createLean = () => {
-  let lean = 0;
-  return () => (lean += (pointer - lean) * 0.05);
-};
+});
