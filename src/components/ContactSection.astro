@@ -33,23 +33,23 @@ const next = [
           )}
         </Heading>
         <p class="contact-lead">{description}</p>
-        <ol>
-          {next.map((step, index) => (
-            <li>
-              <span>{index + 1}</span>
-              <p>
-                <strong>{step.title}</strong>
-                {step.text}
-              </p>
-            </li>
-          ))}
-        </ol>
         <p class="contact-direct">
           <ContactLinks />
         </p>
       </div>
       <ContactForm />
     </div>
+    <ol>
+      {next.map((step, index) => (
+        <li>
+          <span>{index + 1}</span>
+          <p>
+            <strong>{step.title}</strong>
+            {step.text}
+          </p>
+        </li>
+      ))}
+    </ol>
   </div>
 </section>
 
@@ -60,7 +60,7 @@ const next = [
   }
   .contact-grid {
     display: grid;
-    grid-template-columns: 0.85fr 1.15fr;
+    grid-template-columns: 1fr 1fr;
     gap: 112px;
     align-items: start;
   }
@@ -78,8 +78,11 @@ const next = [
   }
   ol {
     display: grid;
-    gap: 28px;
-    margin-top: 56px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px 48px;
+    margin-top: 88px;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
   }
   li {
     display: grid;
@@ -105,7 +108,7 @@ const next = [
     display: flex;
     flex-wrap: wrap;
     gap: 6px 24px;
-    margin-top: 48px;
+    margin-top: 28px;
     font-size: 17px;
     font-weight: 600;
   }
@@ -120,7 +123,11 @@ const next = [
   @media (max-width: 1000px) {
     .contact-grid {
       grid-template-columns: 1fr;
-      gap: 72px;
+      gap: 56px;
+    }
+    ol {
+      grid-template-columns: 1fr;
+      margin-top: 64px;
     }
   }
 </style>
