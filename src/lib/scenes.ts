@@ -6,7 +6,8 @@ import { WHITE, type SceneTheme } from "./themes";
 
 export interface Scene {
   view: View;
-  blocks: (seconds: number, theme: SceneTheme) => Block[];
+  /** The seed tells apart several copies of a scene on one page. */
+  blocks: (seconds: number, theme: SceneTheme, seed: number) => Block[];
 }
 
 const appear = (seconds: number, delay: number) => easeOut((seconds - delay) / 1.1);
@@ -314,5 +315,101 @@ const mark: Scene = {
   },
 };
 
-export const scenes = { site, app, tools, redesign, design, city, mark } satisfies Record<string, Scene>;
+/** An open crate: everything that was built comes out of it, one piece at a time. */
+const delivery: Scene = {
+  view: { yaw: 0.62, pitch: 0.6, center: [0, 1.9, 0], span: [17, 12.6] },
+  blocks: (seconds, { base, strong, spark }) => {
+    const WIDTH = 8.4,
+      DEPTH = 6.4,
+      WALL = 0.35,
+      HEIGHT = 2.1;
+    const blocks: Block[] = [
+      { x: 0, z: 0, w: WIDTH, d: DEPTH, h: 0.3, color: base },
+      { x: 0, z: DEPTH / 2, w: WIDTH, d: WALL, h: HEIGHT, color: base },
+      { x: 0, z: -DEPTH / 2, w: WIDTH, d: WALL, h: HEIGHT, color: base },
+      { x: -WIDTH / 2, z: 0, w: WALL, d: DEPTH + WALL, h: HEIGHT, color: base },
+      { x: WIDTH / 2, z: 0, w: WALL, d: DEPTH + WALL, h: HEIGHT, color: base },
+    ];
+    for (let i = 0; i < 4; i++)
+      for (let j = 0; j < 3; j++) {
+        const rank = i + j * 4;
+        const lift = appear(seconds, 0.3 + ((rank * 5) % 12) * 0.09);
+        const color = rank === 6 ? spark : rank % 3 === 0 ? strong : base;
+        blocks.push({
+          x: (i - 1.5) * 1.95,
+          z: (j - 1) * 1.95,
+          y: 0.3 + lift * (0.9 + noise(i, j) * 2.3 + 0.22 * Math.sin(seconds * 1.2 + rank * 1.7)),
+          w: 1.5,
+          d: 1.5,
+          h: 1.5,
+          color,
+        });
+      }
+    return blocks;
+  },
+};
+
+/** Server racks at work: drawers slide a little, and one light after another comes on. */
+const servers: Scene = {
+  view: { yaw: 0.62, pitch: 0.42, center: [0, 3, 0], span: [16.5, 11.6] },
+  blocks: (seconds, { base, strong, spark }) => {
+    const UNITS = 8,
+      UNIT = 0.72;
+    const blocks: Block[] = [{ x: 0, z: 0, w: 13, d: 5.4, h: 0.3, color: base }];
+    const busy = Math.floor(seconds * 1.4);
+    for (let rack = 0; rack < 3; rack++) {
+      const x = (rack - 1) * 3.9;
+      const rise = appear(seconds, 0.15 + rack * 0.14);
+      for (let unit = 0; unit < UNITS; unit++) {
+        const y = 0.3 + unit * UNIT * rise;
+        const slide = 0.35 * smooth(Math.sin(seconds * 0.7 + noise(rack, unit) * 40) * 3 - 1.6);
+        const active = Math.floor(noise(rack + 3, busy) * UNITS) === unit;
+        blocks.push({ x, z: -slide, y, w: 3, d: 3.2, h: UNIT * 0.84 * rise, color: unit === 5 ? strong : base });
+        blocks.push({
+          x: x + 1.05,
+          z: -1.66 - slide,
+          y: y + 0.2 * rise,
+          w: 0.34,
+          d: 0.14,
+          h: 0.22 * rise,
+          color: active ? spark : strong,
+        });
+      }
+    }
+    return blocks;
+  },
+};
+
+/** A dense relief that fills the whole frame, behind the screenshot of a project. */
+const relief: Scene = {
+  view: { yaw: 0.62, pitch: 0.72, center: [0, 0, 0], span: [15, 15] },
+  blocks: (seconds, { base, strong, spark }, seed) => {
+    const SIZE = 1.5,
+      REACH = 15;
+    const blocks: Block[] = [];
+    for (let i = -REACH; i <= REACH; i++)
+      for (let j = -REACH; j <= REACH; j++) {
+        const reach = Math.hypot(i, j);
+        if (reach > REACH) continue;
+        const height = noise(i + seed * 37, j - seed * 11),
+          rank = noise(j + seed * 19, i + 5);
+        const color = rank > 0.985 ? spark : rank > 0.95 ? strong : base;
+        const breath = 0.35 * Math.sin(seconds * 0.8 + height * 40);
+        blocks.push({
+          x: i * SIZE,
+          z: j * SIZE,
+          w: SIZE * 0.96,
+          d: SIZE * 0.96,
+          h: 0.4 + appear(seconds, reach * 0.04) * (0.4 + height * height * 3 + breath),
+          color,
+        });
+      }
+    return blocks;
+  },
+};
+
+export const scenes = { site, app, tools, redesign, design, city, delivery, servers, mark, relief } satisfies Record<
+  string,
+  Scene
+>;
 export type SceneName = keyof typeof scenes;

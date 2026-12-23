@@ -21,8 +21,6 @@ const { data } = project;
 const { Content } = await render(project);
 const service = getService(data.service);
 const next = projects.length > 1 ? projects[(projects.indexOf(project) + 1) % projects.length] : null;
-// Projects without a picture show an animated illustration instead.
-const animated = [project, next].some((item) => item && !item.data.cover);
 const breadcrumb = [
   { name: "Réalisations", href: projectsHref },
   { name: data.client, href: projectHref(project) },
@@ -37,7 +35,7 @@ const breadcrumb = [
   breadcrumb={breadcrumb}
 >
   <section class="page-hero">
-    {animated && <MotionToggle />}
+    <MotionToggle />
     <div class="container">
       <Breadcrumb items={breadcrumb} />
       <div class="meta">

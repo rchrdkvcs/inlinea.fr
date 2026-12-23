@@ -17,44 +17,46 @@ const {
 } = Astro.props;
 ---
 
-<div class:list={["cover", { framed: data.cover }]}>
+<div class="cover">
+  <div class="backdrop">
+    <Scene
+      name={data.cover ? "relief" : "mark"}
+      theme={data.cover ? "blue" : getService(data.service).theme}
+      seed={data.order}
+    />
+  </div>
   {data.cover ? (
     <Image
       src={data.cover}
       alt={data.coverAlt ?? ""}
       widths={[600, 1000, 1600, 2400]}
-      sizes={`(max-width: 900px) 90vw, ${wide ? 1180 : 560}px`}
+      sizes={`(max-width: 900px) 85vw, ${wide ? 1050 : 500}px`}
       loading={eager ? "eager" : "lazy"}
     />
   ) : (
-    <div class="blank" aria-hidden="true">
-      <Scene name="mark" theme={getService(data.service).theme} />
-      {data.draft && <small>Visuel à venir</small>}
-    </div>
+    data.draft && <small>Visuel à venir</small>
   )}
 </div>
 
 <style>
+  /* The screenshot sits whole on the relief, or runs off the bottom edge when it is taller than the frame. */
   .cover {
-    height: 100%;
-    min-height: inherit;
-    overflow: hidden;
-    background: var(--surface);
-  }
-  /* The screenshot sits whole on the blue, or runs off the bottom edge when it is taller than the frame. */
-  .framed {
+    position: relative;
     display: grid;
     align-content: safe center;
-    padding: clamp(20px, 7%, 72px);
-    background: var(--accent);
-  }
-  .framed :global(img) {
-    width: 100%;
-  }
-  .blank {
-    position: relative;
     height: 100%;
     min-height: inherit;
+    padding: 9%;
+    overflow: hidden;
+  }
+  .backdrop {
+    position: absolute;
+    inset: 0;
+  }
+  .cover > :global(img) {
+    position: relative;
+    width: 100%;
+    box-shadow: 0 24px 72px rgb(6 12 70 / 0.5);
   }
   small {
     position: absolute;

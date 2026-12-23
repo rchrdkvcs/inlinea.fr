@@ -1,0 +1,387 @@
+---
+import { ArrowDown, ArrowUpRight, Check } from "@lucide/astro";
+import ContactSection from "../components/ContactSection.astro";
+import Faq from "../components/Faq.astro";
+import PageHero from "../components/PageHero.astro";
+import Scene from "../components/Scene.astro";
+import type { FaqItem } from "../data/services";
+import Layout from "../layouts/Layout.astro";
+import { customHref } from "../lib/navigation";
+
+const breadcrumb = [{ name: "Sur mesure", href: customHref }];
+
+const comparison = [
+  {
+    topic: "Les fonctions",
+    rented: "Les mêmes pour tous. Vous vous adaptez.",
+    owned: "Celles dont vous avez besoin, dans votre ordre.",
+  },
+  {
+    topic: "Le prix",
+    rented: "Un abonnement, souvent par utilisateur.",
+    owned: "Un prix fixé au devis, sans licence par utilisateur.",
+  },
+  {
+    topic: "Les évolutions",
+    rented: "Décidées par l’éditeur.",
+    owned: "Décidées par vous, quand vous en avez besoin.",
+  },
+  {
+    topic: "Si vous partez",
+    rented: "Vous récupérez vos données, pas l’outil.",
+    owned: "Vous gardez tout : l’application, le code et les données.",
+  },
+];
+
+const handover = [
+  {
+    title: "L’application, en ligne",
+    text: "Installée, testée et prête à servir. Vous n’avez rien à assembler.",
+  },
+  {
+    title: "Le code source complet",
+    text: "Tout le code de votre projet, avec son historique. Un autre développeur peut le reprendre.",
+  },
+  {
+    title: "Les accès, à votre nom",
+    text: "Nom de domaine, services utilisés, serveur s’il est chez vous : les comptes vous appartiennent.",
+  },
+  {
+    title: "Le mode d’emploi",
+    text: "Une prise en main avec vous, et une documentation pour installer et faire évoluer l’application.",
+  },
+];
+
+const hosting = [
+  {
+    scene: "delivery",
+    theme: "light",
+    title: "Vous hébergez.",
+    text: "Vous avez déjà un serveur, un prestataire ou une équipe technique. On installe l’application chez vous et on transmet la main.",
+    points: [
+      "Sur votre serveur ou votre compte cloud",
+      "Documentation d’installation fournie",
+      "Aucun abonnement chez nous",
+    ],
+  },
+  {
+    scene: "servers",
+    theme: "dark",
+    title: "On héberge pour vous.",
+    text: "Vous préférez ne pas y penser. On s’occupe du serveur et des mises à jour, et vous gardez un seul interlocuteur.",
+    points: ["Mise en ligne et nom de domaine", "Mises à jour techniques", "Prix et conditions écrits dans le devis"],
+  },
+] as const;
+
+const faqs: FaqItem[] = [
+  {
+    question: "À qui appartient le code ?",
+    answer:
+      "À vous, une fois le projet réglé. Certaines briques viennent de logiciels libres, comme dans presque toutes les applications : elles gardent leur propre licence, et vous pouvez les utiliser librement.",
+  },
+  {
+    question: "Un autre développeur pourra-t-il reprendre le projet ?",
+    answer:
+      "Oui. On travaille avec des technologies répandues et documentées, comme Laravel, Vue, Nuxt ou Astro. Avec le code et la documentation, un autre professionnel a tout pour continuer.",
+  },
+  {
+    question: "Combien coûte l’hébergement ?",
+    answer:
+      "Tout dépend de l’application et du nombre d’utilisateurs. Il est chiffré à part dans le devis, pour que vous puissiez comparer avec une autre solution.",
+  },
+  {
+    question: "Puis-je changer d’avis sur l’hébergement ?",
+    answer:
+      "Oui, dans les deux sens. Le code reste à vous dans tous les cas : on peut déplacer l’application chez vous, ou la reprendre chez nous.",
+  },
+  {
+    question: "Et si un logiciel existant suffit ?",
+    answer:
+      "On vous le dit. Le sur-mesure vaut la peine quand votre façon de travailler fait la différence, ou quand les outils du marché vous font perdre du temps.",
+  },
+];
+---
+
+<Layout
+  title="Application sur mesure, code source remis | Inlinea"
+  description="Une application développée pour votre activité, livrée clé en main avec son code source. Vous l’hébergez où vous voulez, ou on s’en charge."
+  breadcrumb={breadcrumb}
+  blue
+>
+  <PageHero breadcrumb={breadcrumb}>
+    <h1>
+      Votre application sur mesure. <span class="accent">Et le code est à vous.</span>
+    </h1>
+    <p class="page-lead">
+      On développe un outil fait pour votre activité, puis on vous remet tout, clé en main : l’application, le code
+      source et les accès. Pour l’hébergement, vous choisissez : chez vous, ou chez nous.
+    </p>
+    <div class="actions">
+      <a class="button button-primary" href="#contact">
+        Décrire mon projet <ArrowUpRight size={18} aria-hidden="true" />
+      </a>
+      <a class="button button-secondary" href="#hebergement">
+        Voir l’hébergement <ArrowDown size={18} aria-hidden="true" />
+      </a>
+    </div>
+  </PageHero>
+
+  <section class="section" aria-labelledby="custom-title">
+    <div class="container">
+      <h2 id="custom-title">
+        Un outil à vous,
+        <br />
+        pas un outil loué.
+      </h2>
+      <p class="section-copy">
+        Un logiciel par abonnement convient souvent. Voici ce qui change quand il ne suffit plus.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <td></td>
+            <th scope="col">Logiciel par abonnement</th>
+            <th scope="col">Application sur mesure</th>
+          </tr>
+        </thead>
+        <tbody>
+          {comparison.map((row) => (
+            <tr>
+              <th scope="row">{row.topic}</th>
+              <td data-label="Abonnement">{row.rented}</td>
+              <td data-label="Sur mesure">{row.owned}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="handover-title">
+    <div class="container">
+      <h2 id="handover-title">
+        Clé en main, <span class="quiet">avec toutes les clés.</span>
+      </h2>
+      <p class="section-copy">À la fin du projet, voici ce que vous avez entre les mains.</p>
+      <ul class="handover">
+        {handover.map((item) => (
+          <li data-reveal>
+            <h3>{item.title}</h3>
+            <p>{item.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="hebergement" aria-labelledby="hosting-title">
+    <div class="container">
+      <h2 id="hosting-title">
+        Et l’hébergement ?
+        <br />
+        C’est vous qui voyez.
+      </h2>
+      <div class="hosting">
+        {hosting.map((option) => (
+          <article>
+            <div class="art">
+              <Scene name={option.scene} theme={option.theme} />
+            </div>
+            <h3>{option.title}</h3>
+            <p>{option.text}</p>
+            <ul>
+              {option.points.map((point) => (
+                <li>
+                  <Check size={18} aria-hidden="true" />
+                  {point}
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <Faq title="Le code, l’hébergement, la suite." items={faqs} />
+  <ContactSection
+    title="De quel outil auriez-vous besoin ?"
+    description="Décrivez-le avec vos mots. On vous dira si le sur-mesure vaut la peine, et ce qu’il faut prévoir."
+  />
+</Layout>
+
+<style>
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 44px;
+  }
+
+  table {
+    width: 100%;
+    margin-top: 88px;
+    border-collapse: collapse;
+    text-align: start;
+    font-size: 18px;
+    line-height: 1.5;
+  }
+  th,
+  td {
+    width: 38%;
+    padding: 30px 48px 30px 0;
+    text-align: start;
+    vertical-align: top;
+  }
+  tr > :first-child {
+    width: 24%;
+  }
+  tbody tr {
+    border-top: 1px solid var(--border);
+  }
+  thead th {
+    padding-block: 0 20px;
+    font-size: 24px;
+    font-weight: 540;
+    letter-spacing: -0.028em;
+  }
+  thead th:last-child {
+    color: var(--accent);
+  }
+  tbody th {
+    font-weight: 540;
+  }
+  tbody td {
+    color: var(--muted);
+  }
+  tbody td:last-child {
+    color: var(--text);
+  }
+
+  .handover {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 48px;
+    margin-top: 88px;
+  }
+  .handover li {
+    padding-top: 24px;
+    border-top: 2px solid var(--accent);
+  }
+  .handover h3 {
+    font-size: 22px;
+    line-height: 1.25;
+    letter-spacing: -0.022em;
+  }
+  .handover p {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 17px;
+    line-height: 1.6;
+  }
+
+  .hosting {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    margin-top: 88px;
+  }
+  .art {
+    height: 420px;
+  }
+  .hosting h3 {
+    margin-top: 32px;
+    font-size: clamp(27px, 2.6vw, 36px);
+    letter-spacing: -0.03em;
+  }
+  .hosting p {
+    max-width: 500px;
+    margin-top: 14px;
+    color: var(--muted);
+    font-size: 18px;
+    line-height: 1.6;
+  }
+  .hosting ul {
+    display: grid;
+    gap: 12px;
+    margin-top: 26px;
+  }
+  .hosting li {
+    display: flex;
+    gap: 12px;
+    font-size: 17px;
+    font-weight: 500;
+  }
+  .hosting li :global(svg) {
+    flex-shrink: 0;
+    margin-top: 4px;
+    color: var(--accent);
+  }
+
+  @media (max-width: 1000px) {
+    .handover {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 800px) {
+    table,
+    .handover,
+    .hosting {
+      margin-top: 64px;
+    }
+    /* Each topic becomes a block, with the two answers one under the other. */
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    table,
+    tbody,
+    tr,
+    tbody :is(th, td) {
+      display: block;
+    }
+    tbody tr {
+      padding-block: 24px;
+    }
+    tbody :is(th, td),
+    tr > :first-child {
+      width: auto;
+      padding: 0;
+    }
+    tbody th {
+      font-size: 21px;
+      letter-spacing: -0.02em;
+    }
+    tbody td {
+      margin-top: 14px;
+    }
+    tbody td::before {
+      content: attr(data-label);
+      display: block;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    tbody td:last-child::before {
+      color: var(--accent);
+    }
+    .hosting {
+      grid-template-columns: 1fr;
+      gap: 72px;
+    }
+    .art {
+      height: min(76vw, 420px);
+    }
+  }
+  @media (max-width: 600px) {
+    .actions {
+      flex-direction: column;
+    }
+    .handover {
+      grid-template-columns: 1fr;
+      gap: 36px;
+    }
+  }
+</style>

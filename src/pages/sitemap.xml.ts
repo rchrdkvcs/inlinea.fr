@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { absoluteUrl } from "../config/site";
 import { serviceHref, services } from "../data/services";
+import { customHref } from "../lib/navigation";
 import { getProjects, projectHref, projectsHref } from "../lib/projects";
 
 export const GET: APIRoute = async () => {
@@ -8,6 +9,7 @@ export const GET: APIRoute = async () => {
   const paths = [
     "/",
     ...services.map((service) => serviceHref(service.slug)),
+    customHref,
     ...(projects.length ? [projectsHref, ...projects.map(projectHref)] : []),
     "/studio/",
     "/contact/",

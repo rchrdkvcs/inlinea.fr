@@ -4,11 +4,13 @@ import type { ThemeName } from "../lib/themes";
 interface Props {
   name: SceneName;
   theme: ThemeName;
+  /** Gives several copies of a scene a different layout. */
+  seed?: number;
 }
-const { name, theme } = Astro.props;
+const { name, theme, seed = 0 } = Astro.props;
 ---
 
-<div class:list={["scene", theme]} data-scene={name} data-theme={theme} aria-hidden="true">
+<div class:list={["scene", theme]} data-scene={name} data-theme={theme} data-seed={seed} aria-hidden="true">
   <canvas></canvas>
 </div>
 
@@ -53,13 +55,14 @@ const { name, theme } = Astro.props;
     const canvas = host.querySelector("canvas")!;
     const { view, blocks } = scenes[host.dataset.scene as SceneName];
     const theme = themes[host.dataset.theme as ThemeName];
+    const seed = Number(host.dataset.seed);
     const lean = createLean();
     let ratio = 1;
     const loop = createLoop(
       host,
       (seconds, running) => {
         const yaw = view.yaw + (running ? lean() * 0.35 : 0);
-        getRenderer()?.(canvas, ratio, theme, { ...view, yaw }, blocks(seconds, theme));
+        getRenderer()?.(canvas, ratio, theme, { ...view, yaw }, blocks(seconds, theme, seed));
       },
       { settled: SETTLED },
     );

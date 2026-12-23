@@ -1,16 +1,18 @@
 ---
-import { ArrowDown, ArrowUpRight } from "@lucide/astro";
+import { ArrowDown, ArrowUpRight, Check } from "@lucide/astro";
 import Commitments from "../components/Commitments.astro";
 import ContactSection from "../components/ContactSection.astro";
 import Faq from "../components/Faq.astro";
 import HeroDemo from "../components/HeroDemo.astro";
 import Process from "../components/Process.astro";
 import ProjectCard from "../components/ProjectCard.astro";
+import Scene from "../components/Scene.astro";
 import Services from "../components/Services.astro";
 import StudioMap from "../components/StudioMap.astro";
 import Skyline from "../components/Skyline.astro";
 import type { FaqItem } from "../data/services";
 import Layout from "../layouts/Layout.astro";
+import { customHref } from "../lib/navigation";
 import { getProjects, projectsHref } from "../lib/projects";
 
 const projects = (await getProjects()).slice(0, 3);
@@ -37,7 +39,7 @@ const faqs: FaqItem[] = [
   {
     question: "Que se passe-t-il après la mise en ligne ?",
     answer:
-      "On vous montre comment tout fonctionne et on vous remet les accès. Pour les évolutions, la maintenance ou une nouvelle étape, on définit ensemble ce dont vous avez besoin.",
+      "On vous montre comment tout fonctionne et on vous remet le code source et les accès. L’hébergement se fait chez vous, ou chez nous si vous préférez. Pour les évolutions, la maintenance ou une nouvelle étape, on définit ensemble ce dont vous avez besoin.",
   },
   {
     question: "Faut-il être à Rennes pour travailler ensemble ?",
@@ -63,8 +65,8 @@ const faqs: FaqItem[] = [
         </span>
       </h1>
       <p class="hero-description">
-        Inlinea conçoit et développe votre site, votre application ou votre outil métier. Sur mesure, avec un seul
-        interlocuteur.
+        Inlinea conçoit et développe votre site, votre application ou votre outil métier. Sur mesure, et le code source
+        est à vous.
       </p>
       <div class="hero-actions">
         <a class="button button-primary" href="#contact">
@@ -118,11 +120,43 @@ const faqs: FaqItem[] = [
     </section>
   )}
 
+  <section class="section" aria-labelledby="custom-title">
+    <div class="container split">
+      <div>
+        <h2 id="custom-title">
+          Fait sur mesure.
+          <br />
+          Et à vous.
+        </h2>
+        <p class="section-copy">
+          Votre application est livrée clé en main, avec son code source. Vous ne louez rien, et un autre développeur
+          peut prendre la suite.
+        </p>
+        <ul>
+          {["Développée pour votre activité", "Code source et accès remis", "Hébergement chez vous, ou chez nous"].map(
+            (point) => (
+              <li>
+                <Check size={20} aria-hidden="true" />
+                {point}
+              </li>
+            ),
+          )}
+        </ul>
+        <a class="text-link" href={customHref}>
+          Comment ça marche <ArrowUpRight size={18} aria-hidden="true" />
+        </a>
+      </div>
+      <div class="custom-art" data-reveal>
+        <Scene name="delivery" theme="blue" />
+      </div>
+    </div>
+  </section>
+
   <Process />
   <Commitments />
 
   <section class="section" id="studio" aria-labelledby="studio-title">
-    <div class="container studio-grid">
+    <div class="container split">
       <div>
         <h2 id="studio-title">
           L’esprit indépendant.
@@ -218,14 +252,33 @@ const faqs: FaqItem[] = [
     margin-top: 96px;
   }
 
-  .studio-grid {
+  .split {
     display: grid;
     grid-template-columns: 5fr 7fr;
     gap: 96px;
     align-items: center;
   }
-  .studio-grid .text-link {
+  .split .text-link {
     margin-top: 28px;
+  }
+  .custom-art {
+    height: 520px;
+  }
+  .split ul {
+    display: grid;
+    gap: 14px;
+    margin-top: 32px;
+  }
+  .split li {
+    display: flex;
+    gap: 12px;
+    font-size: 18px;
+    font-weight: 500;
+  }
+  .split li :global(svg) {
+    flex-shrink: 0;
+    margin-top: 3px;
+    color: var(--accent);
   }
 
   @media (max-width: 900px) {
@@ -234,9 +287,12 @@ const faqs: FaqItem[] = [
       gap: 80px;
       margin-top: 64px;
     }
-    .studio-grid {
+    .split {
       grid-template-columns: 1fr;
       gap: 64px;
+    }
+    .custom-art {
+      height: min(76vw, 440px);
     }
   }
   @media (max-width: 600px) {

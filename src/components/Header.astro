@@ -174,7 +174,7 @@ const isCurrent = (href: string) => !href.includes("#") && Astro.url.pathname.st
       background: var(--on-blue);
     }
   }
-  @media (max-width: 900px) {
+  @media (max-width: 1060px) {
     .nav-wrap {
       grid-template-columns: 1fr auto;
       gap: 12px;
@@ -235,5 +235,5 @@ const isCurrent = (href: string) => !href.includes("#") && Astro.url.pathname.st
   menu?.addEventListener("focusout", (event) => {
     if (event.relatedTarget instanceof Node && !menu.contains(event.relatedTarget)) close();
   });
-  matchMedia("(min-width: 901px)").addEventListener("change", (event) => event.matches && close());
+  matchMedia("(min-width: 1061px)").addEventListener("change", (event) => event.matches && close());
 </script>
