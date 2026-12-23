@@ -1,0 +1,128 @@
+---
+import { draw, glyphs, WORD } from "../lib/wordmark";
+---
+
+<div class="wordmark" data-wordmark aria-hidden="true">
+  <svg viewBox={`${WORD.left} ${-WORD.height} ${WORD.width} ${WORD.height}`}>
+    <linearGradient id="wordmark-fade" gradientUnits="userSpaceOnUse" x1="0" y1={-WORD.height} x2="0" y2="0">
+      <stop offset="0" stop-color="#fff" />
+      <stop offset=".35" stop-color="#fff" stop-opacity=".86" />
+      <stop offset="1" stop-color="#fff" stop-opacity=".04" />
+    </linearGradient>
+    <g fill="url(#wordmark-fade)">
+      {glyphs.map(({ x, outline }) => <g transform={`translate(${x})`}><path d={draw(outline)} /></g>)}
+    </g>
+  </svg>
+</div>
+
+<style>
+  /* The space above the word is where its letters stretch. */
+  .wordmark { padding-top: clamp(96px, 15vw, 240px); pointer-events: none; }
+  svg { display: block; width: 100%; overflow: visible; }
+</style>
+
+<script>
+  import { clamp, mix, smooth } from "../lib/easing";
+  import { createLoop } from "../lib/loop";
+  import { draw, glyphs, WORD } from "../lib/wordmark";
+
+  // Letters rise out of the ground as the end of the page comes into view. Pulling further
+  // stretches them, most under the pointer, and they spring back on release.
+  const host = document.querySelector<HTMLElement>("[data-wordmark]");
+  const svg = host?.querySelector("svg");
+  if (host && svg) {
+    const REACH = 400;
+    const paths = [...svg.querySelectorAll("path")];
+    // Below zero a letter is sunk by that many units; above, it is stretched.
+    const states = glyphs.map(() => ({ at: 0, speed: 0, drawn: 0 }));
+    let started = false;
+    let previous = 0;
+    let pull = 0;
+    let held = false;
+    let focus = 0.5;
+
+    const write = (index: number, at: number) => {
+      const state = states[index];
+      if (Math.abs(state.drawn - at) < 0.2) return;
+      state.drawn = at;
+      paths[index].setAttribute("d", draw(glyphs[index].outline, Math.max(at, 0)));
+      paths[index].setAttribute("transform", `translate(0 ${Math.max(-at, 0).toFixed(1)})`);
+    };
+    const spring = (state: (typeof states)[number], target: number, stiffness: number, damping: number, time: number) => {
+      // Short steps keep the spring stable when a frame is late.
+      for (let left = time; left > 0; left -= 0.008) {
+        const step = Math.min(left, 0.008);
+        state.speed += ((target - state.at) * stiffness - state.speed * damping) * step;
+        state.at += state.speed * step;
+      }
+    };
+
+    const still = createLoop(host, (seconds, running) => {
+      if (!running) {
+        pull = 0;
+        started = false;
+        states.forEach((state, index) => { state.at = state.speed = 0; write(index, 0); });
+        return;
+      }
+      const time = seconds - previous;
+      previous = seconds;
+      // A wheel sends no release: its pull fades as soon as it stops.
+      if (!held) pull *= Math.exp(-time * 7);
+      const stretch = REACH * (1 - 1 / (pull / 420 + 1));
+      const box = svg.getBoundingClientRect();
+      const shown = (innerHeight - box.top) / box.height;
+      states.forEach((state, index) => {
+        const { center, dot } = glyphs[index];
+        const across = (center - WORD.left) / WORD.width;
+        const risen = smooth(shown * 1.5 - across * 0.5);
+        const near = Math.exp(-(((across - focus) / 0.3) ** 2));
+        const target = -WORD.height * (1 - risen) + stretch * mix(0.35, 1, near);
+        if (!started) state.at = target;
+        else if (!dot) spring(state, target, 190, 17, time);
+        else {
+          // A dot rides on its stem, and flies off a little when the stem stops short.
+          const stem = states[index - 1];
+          spring(state, stem.at, 260, 11, time);
+          if (state.at < stem.at) { state.at = stem.at; state.speed = Math.max(state.speed, stem.speed); }
+        }
+        write(index, state.at);
+      });
+      started = true;
+    });
+
+    const atEnd = () => innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+    const aim = (clientX: number) => {
+      const box = svg.getBoundingClientRect();
+      focus = clamp((clientX - box.left) / box.width);
+    };
+    addEventListener("wheel", (event) => {
+      if (event.ctrlKey || event.deltaY <= 0 || !atEnd()) return;
+      held = false;
+      aim(event.clientX);
+      pull = Math.min(pull + event.deltaY * (event.deltaMode ? 24 : 1), 1600);
+    }, { passive: true });
+
+    let finger = 0;
+    addEventListener("touchstart", (event) => { finger = event.touches[0].clientY; }, { passive: true });
+    addEventListener("touchmove", (event) => {
+      const { clientX, clientY } = event.touches[0];
+      const moved = finger - clientY;
+      finger = clientY;
+      held = atEnd() && event.touches.length === 1;
+      if (!held) return;
+      aim(clientX);
+      pull = clamp((pull + moved * 2.4) / 1600) * 1600;
+    }, { passive: true });
+    const release = () => { if (held) { held = false; pull = 0; } };
+    addEventListener("touchend", release);
+    addEventListener("touchcancel", release);
+
+    document.addEventListener("inlinea:motion", still);
+    matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", still);
+
+    // Safari shows the page's backdrop when pulled past the end: it must match the footer there.
+    new IntersectionObserver(([entry]) => {
+      document.documentElement.style.backgroundColor = entry.isIntersecting ? "var(--accent)" : "";
+    }).observe(host);
+  }
+</script>

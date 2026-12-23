@@ -1,4 +1,5 @@
-import { clamp, easeOut, mix, mixColor, rgb, smooth, type Block, type Color, type Theme, type View } from "./blocks";
+import { mixColor, rgb, type Block, type Color, type Theme, type View } from "./blocks";
+import { clamp, easeOut, mix, smooth } from "./easing";
 import { PAGE, PARTS } from "./page-layout";
 
 const BLUE = rgb("#1a36f2"), WHITE = rgb("#ffffff"), SPARK = rgb("#ffb27a"), BLACK = rgb("#0b0b0d");

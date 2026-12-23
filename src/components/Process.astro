@@ -53,7 +53,8 @@ const steps = [
 </style>
 
 <script>
-  import { clamp, createLean, easeOut, getRenderer, mix, mixColor, rgb, smooth, type Block, type Color } from "../lib/blocks";
+  import { createLean, getRenderer, mixColor, rgb, type Block, type Color } from "../lib/blocks";
+  import { clamp, easeOut, mix, smooth } from "../lib/easing";
   import { createLoop } from "../lib/loop";
   import { PAGE, PARTS, type Part } from "../lib/page-layout";
   import { noise, themes } from "../lib/scenes";

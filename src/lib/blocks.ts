@@ -1,3 +1,5 @@
+import { mix } from "./easing";
+
 /**
  * Draws lit blocks with hairline edges, in the style of the hero. Every illustration shares one
  * WebGL context and is copied to its own plain 2D canvas: browsers limit the number of contexts,
@@ -31,11 +33,7 @@ export interface Theme {
 }
 
 export const rgb = (hex: string): Color => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255) as unknown as Color;
-export const mix = (from: number, to: number, amount: number) => from + (to - from) * amount;
 export const mixColor = (from: Color, to: Color, amount: number): Color => [mix(from[0], to[0], amount), mix(from[1], to[1], amount), mix(from[2], to[2], amount)];
-export const clamp = (value: number) => Math.min(Math.max(value, 0), 1);
-export const smooth = (value: number) => { const t = clamp(value); return t * t * (3 - 2 * t); };
-export const easeOut = (value: number) => 1 - Math.pow(1 - clamp(value), 4);
 
 const FLOATS = 10;
 const vertex = `#version 300 es
