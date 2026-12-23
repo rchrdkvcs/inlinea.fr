@@ -13,7 +13,7 @@ results:
     label: "cartes du jeu à consulter dans HexaCall"
   - value: "116"
     label: "joueurs référencés dans Pro Settings"
-stack: ["Nuxt", "Vue"]
+stack: ["Nuxt", "Vue", "AdonisJS"]
 order: 1
 ---
 
