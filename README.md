@@ -11,11 +11,11 @@ npm run format   # met le code en forme
 
 ## Où modifier quoi
 
-| Élément                                                       | Fichier                    |
-| ------------------------------------------------------------- | -------------------------- |
-| E-mail, téléphone, profils, mentions légales                  | `src/config/site.ts`       |
-| Expertises, prix de départ (`startingPrice`), FAQ par service | `src/data/services.ts`     |
-| Réalisations                                                  | `src/content/projets/*.md` |
+| Élément                                                       | Fichier                |
+| ------------------------------------------------------------- | ---------------------- |
+| E-mail, téléphone, profils, mentions légales                  | `src/config/site.ts`   |
+| Expertises, prix de départ (`startingPrice`), FAQ par service | `src/data/services.ts` |
+| Réalisations                                                  | `src/content/projets/` |
 
 ## Illustrations
 
@@ -37,9 +37,9 @@ Les couleurs viennent de `src/styles/global.css`.
 
 ## Publier une réalisation
 
-1. Renommer un des fichiers `projet-N.md` : le nom du fichier devient l'adresse de la page.
+1. Créer un dossier dans `src/content/projets/` : son nom devient l'adresse de la page. Y copier `_modele.md` sous le nom `index.md`.
 2. Remplir l'en-tête et les quatre parties du récit.
-3. Placer le visuel à côté du fichier, puis ajouter `cover: ./visuel.png` et `coverAlt`.
+3. Placer les captures dans le dossier (format 16:10, 2400 px de large pour le visuel principal, 1440 px dans le récit), puis ajouter `cover: ./accueil.webp` et `coverAlt`.
 4. Supprimer `draft: true`.
 
 Les brouillons sont visibles avec `npm run dev` et dans les aperçus de pull request, jamais en production. Sans projet publié, la section, le menu et les pages « Réalisations » disparaissent.

@@ -1,17 +1,17 @@
 ---
-title: "Le temps gagné, ou l’erreur évitée."
-client: "Projet client n° 3"
+title: "Le résultat obtenu, en une phrase."
+client: "Nom du client"
 sector: "Secteur d’activité"
-service: outils-sur-mesure
+service: creation-site-internet
 year: 2026
-summary: "En deux phrases : la tâche répétitive de départ, puis ce qui se fait désormais tout seul."
+summary: "En deux phrases : le problème du client au départ, puis ce que le nouveau site a changé pour lui."
 results:
   - value: "—"
     label: "Premier résultat mesuré"
   - value: "—"
     label: "Deuxième résultat mesuré"
 stack: ["À renseigner"]
-order: 3
+order: 1
 draft: true
 ---
 

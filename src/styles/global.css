@@ -342,7 +342,7 @@ main > .section:last-child {
   text-underline-offset: 4px;
 }
 .prose img {
-  margin-top: 40px;
+  margin-block: 40px;
 }
 
 @media (max-width: 900px) {

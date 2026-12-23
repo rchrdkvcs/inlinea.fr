@@ -7,20 +7,23 @@ import type { Project } from "../lib/projects";
 interface Props {
   project: Project;
   eager?: boolean;
+  /** Takes the full width of the page rather than half of it. */
+  wide?: boolean;
 }
 const {
   project: { data },
   eager = false,
+  wide = false,
 } = Astro.props;
 ---
 
-<div class="cover">
+<div class:list={["cover", { framed: data.cover }]}>
   {data.cover ? (
     <Image
       src={data.cover}
       alt={data.coverAlt ?? ""}
-      widths={[600, 1000, 1600]}
-      sizes="(max-width: 900px) 100vw, 760px"
+      widths={[600, 1000, 1600, 2400]}
+      sizes={`(max-width: 900px) 90vw, ${wide ? 1180 : 560}px`}
       loading={eager ? "eager" : "lazy"}
     />
   ) : (
@@ -38,12 +41,15 @@ const {
     overflow: hidden;
     background: var(--surface);
   }
-  .cover :global(img) {
-    display: block;
+  /* The screenshot sits whole on the blue, or runs off the bottom edge when it is taller than the frame. */
+  .framed {
+    display: grid;
+    align-content: safe center;
+    padding: clamp(20px, 7%, 72px);
+    background: var(--accent);
+  }
+  .framed :global(img) {
     width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: top;
   }
   .blank {
     position: relative;
