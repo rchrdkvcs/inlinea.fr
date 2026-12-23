@@ -1,32 +1,17 @@
 ---
-import { Asterisk } from "@lucide/astro";
+import Scene from "./Scene.astro";
 ---
-<div class="studio-art" aria-hidden="true">
-  <span class="map-coordinate">48°06′ N — 1°40′ O</span>
-  <svg class="map" viewBox="0 0 540 370" fill="none" preserveAspectRatio="xMidYMid slice">
-    <g stroke="currentColor">
-      <path d="M-30 90 180 155 275 120 400 165 570 140M-20 295 140 250 270 255 390 200 570 245M80-20 150 95 140 250 200 400M330-20 275 120 270 255 340 400M485-20 400 165 390 200 470 400" stroke-width="20" />
-      <path d="m-20 170 180 25 100-15 180 75 110 5M210-20l-30 215 50 190" stroke-width="8" />
-    </g>
-    <path d="M-10 330C130 310 130 170 240 185S375 360 560 305" stroke="var(--accent)" stroke-width="14" />
-  </svg>
-  <div class="rennes-marker">
-    <span class="map-dot"></span>
-    <strong>Rennes<span>Notre point de départ.</span></strong>
-    <Asterisk size={38} />
-  </div>
-  <span class="map-caption">Ancré en Bretagne. Connecté partout.</span>
+<div class="studio-map" aria-hidden="true">
+  <Scene name="city" theme="light" />
+  <span class="coordinate">48°06′ N — 1°40′ O</span>
+  <p><i></i>Rennes<span>Notre point de départ</span></p>
 </div>
 
 <style>
-  .studio-art { position: relative; min-height: 560px; overflow: hidden; background: #f5f5f4; }
-  .map { position: absolute; inset: 0; width: 100%; height: 100%; color: white; }
-  .map-coordinate, .map-caption { position: absolute; z-index: 1; left: 28px; font: 12px var(--font-mono); color: #55555b; }
-  .map-coordinate { top: 26px; } .map-caption { bottom: 26px; }
-  .rennes-marker { position: absolute; inset: 41% auto auto 27%; display: flex; align-items: center; gap: 16px; background: white; padding: 22px 26px; }
-  .rennes-marker > :global(svg) { color: var(--accent); }
-  .map-dot { width: 13px; height: 13px; background: var(--accent); box-shadow: 0 0 0 6px var(--surface); }
-  .rennes-marker strong { font-size: 27px; letter-spacing: -.04em; line-height: 1.1; }
-  .rennes-marker strong span { display: block; margin-top: 4px; font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
-  @media (max-width: 600px) { .studio-art { min-height: 380px; } .rennes-marker { left: 12%; } }
+  .studio-map { position: relative; height: 600px; }
+  .coordinate { position: absolute; top: 26px; left: 28px; color: #55555b; font: 12px var(--font-mono); }
+  p { position: absolute; bottom: 28px; left: 28px; display: flex; align-items: center; gap: 12px; padding: 14px 18px; background: white; font-size: 17px; font-weight: 540; }
+  p span { color: var(--muted); font-weight: 400; }
+  i { width: 12px; height: 12px; background: var(--spark); }
+  @media (max-width: 600px) { .studio-map { height: 420px; } .coordinate { top: 20px; left: 20px; } p { bottom: 20px; left: 20px; font-size: 15px; } }
 </style>

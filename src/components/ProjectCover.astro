@@ -1,8 +1,11 @@
 ---
 import { Image } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
+import Scene from "./Scene.astro";
+import { services } from "../data/services";
 interface Props { project: CollectionEntry<"projets">; eager?: boolean }
 const { project: { data }, eager = false } = Astro.props;
+const theme = services.find((item) => item.slug === data.service)?.theme ?? "light";
 ---
 
 <div class="cover">
@@ -10,8 +13,7 @@ const { project: { data }, eager = false } = Astro.props;
     <Image src={data.cover} alt={data.coverAlt ?? ""} widths={[600, 1000, 1600]} sizes="(max-width: 900px) 100vw, 760px" loading={eager ? "eager" : "lazy"} />
   ) : (
     <div class="blank" aria-hidden="true">
-      <svg viewBox="0 0 32 32"><path d="M6 8h7v20H6zM19 3h7v20h-7z" fill="currentColor" /></svg>
-      <span>{data.client}</span>
+      <Scene name="mark" theme={theme} />
       {data.draft && <small>Visuel à venir</small>}
     </div>
   )}
@@ -20,8 +22,6 @@ const { project: { data }, eager = false } = Astro.props;
 <style>
   .cover { height: 100%; min-height: inherit; overflow: hidden; background: #f5f5f4; }
   .cover :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
-  .blank { display: grid; place-content: center; justify-items: center; gap: 16px; height: 100%; min-height: inherit; background: radial-gradient(#d4d4d3 1px, transparent 1.4px) 0 0 / 14px 14px, #f5f5f4; color: var(--text); }
-  svg { width: 64px; color: var(--accent); }
-  span { font-size: 24px; font-weight: 540; letter-spacing: -.03em; }
-  small { padding: 6px 12px; background: white; color: var(--muted); font: 13px var(--font-mono); }
+  .blank { position: relative; height: 100%; min-height: inherit; }
+  small { position: absolute; bottom: 24px; left: 24px; padding: 8px 12px; background: white; color: var(--muted); font: 13px var(--font-mono); }
 </style>

@@ -1,0 +1,42 @@
+---
+import type { SceneName, ThemeName } from "../lib/scenes";
+interface Props { name: SceneName; theme: ThemeName }
+const { name, theme } = Astro.props;
+---
+
+<div class:list={["scene", theme]} data-scene={name} data-theme={theme} aria-hidden="true"><canvas></canvas></div>
+
+<style>
+  .scene { position: relative; width: 100%; height: 100%; min-height: inherit; overflow: hidden; }
+  .blue { background: var(--accent); } .light { background: #f4f4f3; } .dark { background: var(--night); }
+  canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+</style>
+
+<script>
+  import { createLean, getRenderer } from "../lib/blocks";
+  import { createLoop } from "../lib/loop";
+  import { scenes, themes, type SceneName, type ThemeName } from "../lib/scenes";
+
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  /** With reduced motion, each scene is a still taken at its most telling moment. */
+  const STILL = 2.6;
+
+  document.querySelectorAll<HTMLElement>("[data-scene]").forEach((host) => {
+    const canvas = host.querySelector("canvas");
+    if (!canvas || !getRenderer()) return;
+    const scene = scenes[host.dataset.scene as SceneName];
+    const theme = themes[host.dataset.theme as ThemeName];
+    const lean = createLean();
+    let ratio = 1;
+    const still = createLoop(host, (seconds) => {
+      const view = { ...scene.view, yaw: scene.view.yaw + (reduce.matches ? 0 : lean() * 0.35) };
+      getRenderer()?.(canvas, ratio, theme, view, scene.blocks(reduce.matches ? STILL : seconds, theme));
+    });
+    new ResizeObserver(() => {
+      ratio = Math.min(devicePixelRatio, 2);
+      canvas.width = Math.round(host.clientWidth * ratio);
+      canvas.height = Math.round(host.clientHeight * ratio);
+      still();
+    }).observe(host);
+  });
+</script>

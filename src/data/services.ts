@@ -1,8 +1,12 @@
+import type { SceneName, ThemeName } from "../lib/scenes";
+
 export interface Service {
   slug: string;
   /** Short label for navigation, cards and the contact form. */
   name: string;
-  art: "site" | "app" | "tools" | "redesign" | "design";
+  /** Illustration on the home page, and its colours. */
+  scene: SceneName;
+  theme: ThemeName;
   cardTitle: string;
   cardText: string;
   seoTitle: string;
@@ -25,7 +29,8 @@ export const services: Service[] = [
   {
     slug: "creation-site-internet",
     name: "Site internet",
-    art: "site",
+    scene: "site",
+    theme: "blue",
     cardTitle: "Un site qui donne envie de vous contacter.",
     cardText:
       "Site vitrine ou site de marque, dessiné pour votre activité, rapide sur mobile et préparé pour Google.",
@@ -66,7 +71,8 @@ export const services: Service[] = [
   {
     slug: "application-web-sur-mesure",
     name: "Application web",
-    art: "app",
+    scene: "app",
+    theme: "light",
     cardTitle: "Une application taillée pour votre métier.",
     cardText:
       "Espace client, réservation, plateforme, premier produit à tester : on construit ce que les logiciels du marché ne font pas.",
@@ -107,7 +113,8 @@ export const services: Service[] = [
   {
     slug: "outils-sur-mesure",
     name: "Outil métier & automatisation",
-    art: "tools",
+    scene: "tools",
+    theme: "blue",
     cardTitle: "Moins de saisie. Moins d’oublis.",
     cardText:
       "On relie vos outils et on automatise ce que vous refaites chaque semaine à la main.",
@@ -147,7 +154,8 @@ export const services: Service[] = [
   {
     slug: "refonte-site-internet",
     name: "Refonte de site",
-    art: "redesign",
+    scene: "redesign",
+    theme: "light",
     cardTitle: "Le même métier. Un site à la hauteur.",
     cardText:
       "Votre site date, rame ou ne rapporte rien ? On garde ce qui marche et on reprend le reste.",
@@ -187,7 +195,8 @@ export const services: Service[] = [
   {
     slug: "design-produit",
     name: "Design UX/UI",
-    art: "design",
+    scene: "design",
+    theme: "dark",
     cardTitle: "Du sens. Et du caractère.",
     cardText:
       "Identité, interfaces et prototypes : on clarifie votre produit et on lui donne une allure.",

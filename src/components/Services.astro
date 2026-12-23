@@ -1,6 +1,6 @@
 ---
 import { ArrowUpRight } from "@lucide/astro";
-import ServiceArt from "./ServiceArt.astro";
+import Scene from "./Scene.astro";
 import { serviceHref, services } from "../data/services";
 ---
 
@@ -12,7 +12,7 @@ import { serviceHref, services } from "../data/services";
         <p>{service.cardText}</p>
         <span class="text-link" aria-hidden="true">Voir l’expertise <ArrowUpRight size={18} /></span>
       </div>
-      <div class="service-art"><ServiceArt type={service.art} /></div>
+      <div class="service-art"><Scene name={service.scene} theme={service.theme} /></div>
     </li>
   ))}
 </ul>
