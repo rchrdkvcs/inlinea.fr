@@ -27,11 +27,11 @@ import { draw, glyphs, WORD } from "../lib/wordmark";
   import { draw, glyphs, WORD } from "../lib/wordmark";
 
   // Letters rise out of the ground as the end of the page comes into view. Pulling further
-  // stretches them, most under the pointer, and they spring back on release.
+  // stretches them, most under the pointer, and they settle back on release.
   const host = document.querySelector<HTMLElement>("[data-wordmark]");
   const svg = host?.querySelector("svg");
   if (host && svg) {
-    const REACH = 400;
+    const REACH = 190;
     const paths = [...svg.querySelectorAll("path")];
     // Below zero a letter is sunk by that many units; above, it is stretched.
     const states = glyphs.map(() => ({ at: 0, speed: 0, drawn: 0 }));
@@ -68,7 +68,7 @@ import { draw, glyphs, WORD } from "../lib/wordmark";
       previous = seconds;
       // A wheel sends no release: its pull fades as soon as it stops.
       if (!held) pull *= Math.exp(-time * 7);
-      const stretch = REACH * (1 - 1 / (pull / 420 + 1));
+      const stretch = REACH * (1 - 1 / (pull / 600 + 1));
       const box = svg.getBoundingClientRect();
       const shown = (innerHeight - box.top) / box.height;
       states.forEach((state, index) => {
@@ -78,11 +78,11 @@ import { draw, glyphs, WORD } from "../lib/wordmark";
         const near = Math.exp(-(((across - focus) / 0.3) ** 2));
         const target = -WORD.height * (1 - risen) + stretch * mix(0.35, 1, near);
         if (!started) state.at = target;
-        else if (!dot) spring(state, target, 190, 17, time);
+        else if (!dot) spring(state, target, 170, 25, time);
         else {
-          // A dot rides on its stem, and flies off a little when the stem stops short.
+          // A dot rides on its stem, and lifts off slightly when the stem stops short.
           const stem = states[index - 1];
-          spring(state, stem.at, 260, 11, time);
+          spring(state, stem.at, 260, 25, time);
           if (state.at < stem.at) { state.at = stem.at; state.speed = Math.max(state.speed, stem.speed); }
         }
         write(index, state.at);
