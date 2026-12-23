@@ -19,14 +19,14 @@ import { Asterisk } from "@lucide/astro";
 </div>
 
 <style>
-  .studio-art { position: relative; min-height: 420px; overflow: hidden; background: #e6effd; border: 1px solid var(--line); border-radius: 20px; }
+  .studio-art { position: relative; min-height: 560px; overflow: hidden; background: #e6effd; }
   .map { position: absolute; inset: 0; width: 100%; height: 100%; color: white; }
-  .map-coordinate, .map-caption { position: absolute; z-index: 1; left: 22px; font: 12px var(--font-mono); color: #3f5c87; }
-  .map-coordinate { top: 20px; } .map-caption { bottom: 20px; }
-  .rennes-marker { position: absolute; inset: 41% auto auto 27%; display: flex; align-items: center; gap: 16px; border: 1px solid #a6bee3; background: white; padding: 18px 20px; box-shadow: 6px 6px 0 #bdd0ee; border-radius: 10px; transform: rotate(-5deg); }
+  .map-coordinate, .map-caption { position: absolute; z-index: 1; left: 28px; font: 12px var(--font-mono); color: #3f5c87; }
+  .map-coordinate { top: 26px; } .map-caption { bottom: 26px; }
+  .rennes-marker { position: absolute; inset: 41% auto auto 27%; display: flex; align-items: center; gap: 16px; background: white; padding: 22px 26px; }
   .rennes-marker > :global(svg) { color: var(--accent); }
-  .map-dot { width: 13px; height: 13px; background: var(--accent); border-radius: 50%; box-shadow: 0 0 0 6px var(--accent-soft); }
+  .map-dot { width: 13px; height: 13px; background: var(--accent); box-shadow: 0 0 0 6px var(--accent-soft); }
   .rennes-marker strong { font-size: 27px; letter-spacing: -.04em; line-height: 1.1; }
   .rennes-marker strong span { display: block; margin-top: 4px; font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
-  @media (max-width: 600px) { .studio-art { min-height: 320px; } .rennes-marker { left: 12%; } }
+  @media (max-width: 600px) { .studio-art { min-height: 380px; } .rennes-marker { left: 12%; } }
 </style>

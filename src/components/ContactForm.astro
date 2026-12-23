@@ -82,13 +82,13 @@ const budgets = ["Moins de 2 000 €", "2 000 à 5 000 €", "5 000 à 15 000 �
 </form>
 
 <style>
-  .lead-form { position: relative; padding: 30px; border: 1px solid var(--line); border-radius: 20px; background: white; color: var(--text); box-shadow: var(--shadow-lg); text-align: start; }
-  .form-fields { display: grid; gap: 20px; }
+  .lead-form { position: relative; padding: 48px; background: var(--surface); color: var(--text); text-align: start; }
+  .form-fields { display: grid; gap: 32px; }
   .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
-  legend, .field label { display: block; padding: 0; margin-bottom: 8px; font-size: 15px; font-weight: 550; }
+  legend, .field label { display: block; padding: 0; margin-bottom: 10px; font-size: 16px; font-weight: 540; }
   .field label span { color: var(--muted); font-weight: 400; }
-  .field :is(input, textarea, select) { display: block; width: 100%; min-height: 50px; padding: 12px 14px; border: 1px solid #b9c8dd; border-radius: 10px; background: #fbfcff; color: var(--text); font: 16px/1.5 var(--font-sans); transition: border-color 150ms, box-shadow 150ms; }
+  .field :is(input, textarea, select) { display: block; width: 100%; min-height: 54px; padding: 14px 16px; border: 1px solid #b9c8dd; background: white; border-radius: 0; color: var(--text); font: 16px/1.5 var(--font-sans); transition: border-color 150ms, box-shadow 150ms; }
   .field textarea { resize: vertical; }
   .field ::placeholder { color: #6b7a92; }
   .field :is(input, textarea, select):focus { outline: 2px solid transparent; border-color: var(--accent); box-shadow: 0 0 0 3px #1554ed26; }
@@ -96,27 +96,27 @@ const budgets = ["Moins de 2 000 €", "2 000 à 5 000 €", "5 000 à 15 000 �
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chips label { position: relative; cursor: pointer; }
   .chips input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-  .chips span { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 14px; border: 1px solid #c7d3e4; border-radius: 10px; font-size: 15px; transition: background-color 150ms, border-color 150ms, color 150ms; }
+  .chips span { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border: 1px solid #c7d3e4; background: white; font-size: 15px; transition: background-color 150ms, border-color 150ms, color 150ms; }
   .chips input:checked + span { border-color: var(--accent); background: var(--accent); color: white; }
   .chips input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 3px; }
-  .form-submit { width: 100%; min-height: 54px; font-size: 16px; }
+  .form-submit { width: 100%; min-height: 58px; }
   .form-submit[disabled] { opacity: .7; cursor: progress; }
   .form-note { color: var(--muted); font-size: 14px; line-height: 1.5; text-align: center; }
   .form-note a { text-decoration: underline; text-underline-offset: 3px; }
   .trap { position: absolute; left: -9999px; }
   .form-status { outline: none; }
-  .form-status:not(:empty) { margin-top: 18px; padding: 14px 16px; border-radius: 10px; background: var(--accent-soft); font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
+  .form-status:not(:empty) { margin-top: 18px; padding: 14px 16px; background: var(--accent-soft); font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
   .form-status[data-state="error"] { background: #fdeeec; color: #8c1d18; }
   .form-status :global(a) { text-decoration: underline; text-underline-offset: 3px; }
   .lead-form[data-sent] .form-fields { display: none; }
   .lead-form[data-sent] .form-status { display: grid; justify-items: center; margin: 0; padding: 60px 20px; background: none; text-align: center; font-size: 17px; color: var(--muted); }
   .form-status :global(strong) { margin-top: 18px; color: var(--text); font-size: 27px; letter-spacing: -.03em; }
   .form-status :global(p) { margin-top: 8px; }
-  .form-status :global(.status-icon) { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--accent); color: white; }
+  .form-status :global(.status-icon) { display: grid; place-items: center; width: 60px; height: 60px; background: var(--accent); color: white; }
   @media (hover: hover) { .chips label:hover input:not(:checked) + span { border-color: var(--accent); background: var(--accent-soft); } }
   @media (max-width: 600px) {
-    .lead-form { padding: 22px 18px; }
-    .form-row { grid-template-columns: 1fr; gap: 20px; }
+    .lead-form { padding: 28px 20px; }
+    .form-row { grid-template-columns: 1fr; gap: 32px; }
   }
 </style>
 

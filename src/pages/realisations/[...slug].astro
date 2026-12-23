@@ -5,6 +5,7 @@ import Breadcrumb from "../../components/Breadcrumb.astro";
 import ContactSection from "../../components/ContactSection.astro";
 import ProjectCard from "../../components/ProjectCard.astro";
 import ProjectCover from "../../components/ProjectCover.astro";
+import Waves from "../../components/Waves.astro";
 import { serviceHref, services } from "../../data/services";
 import Layout from "../../layouts/Layout.astro";
 import { getProjects } from "../../lib/projects";
@@ -39,12 +40,13 @@ const breadcrumb = [
   breadcrumb={breadcrumb}
 >
   <section class="page-hero">
+    {!data && <Waves />}
     <div class="container">
       <Breadcrumb items={breadcrumb} />
       {data ? (
         <>
-          <p class="eyebrow">{data.client} · {data.sector}</p>
-          <h1 class="story-title">{data.title}</h1>
+          <p class="story-client">{data.client}<span>{data.sector}</span></p>
+          <h1>{data.title}</h1>
           <p class="page-lead">{data.summary}</p>
         </>
       ) : (
@@ -58,7 +60,7 @@ const breadcrumb = [
 
   {!data && (
     <section class="section list" aria-label="Liste des réalisations">
-      <div class="container">{projects.map((item) => <ProjectCard project={item} as="h2" />)}</div>
+      <div class="container">{projects.map((item, index) => <ProjectCard project={item} as="h2" wide={index % 3 === 0} />)}</div>
     </section>
   )}
 
@@ -82,7 +84,7 @@ const breadcrumb = [
       </div>
       {next && (
         <section class="section next" aria-labelledby="next-title">
-          <div class="container"><h2 id="next-title">Le projet suivant</h2><ProjectCard project={next} /></div>
+          <div class="container"><h2 id="next-title">Le projet suivant</h2><ProjectCard project={next} wide /></div>
         </section>
       )}
     </>
@@ -91,16 +93,16 @@ const breadcrumb = [
 </Layout>
 
 <style>
-  .story-title { margin-top: 16px; }
-  .list .container { display: grid; gap: 32px; }
-  .story-cover { min-height: 540px; height: 540px; margin-top: 56px; border: 1px solid var(--line); border-radius: 24px; overflow: hidden; }
-  .story { display: grid; grid-template-columns: 300px minmax(0, 720px); gap: 90px; padding-block: 80px 120px; align-items: start; }
+  .story-client { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 24px; font-size: 18px; font-weight: 540; } .story-client span { color: var(--muted); font-weight: 400; }
+  .list { padding-top: 0; } .list .container { display: grid; grid-template-columns: 1fr 1fr; gap: 128px 48px; }
+  .story-cover { height: 640px; overflow: hidden; }
+  .story { display: grid; grid-template-columns: 300px minmax(0, 720px); gap: 112px; padding-block: 112px calc(var(--section) / 2); align-items: start; }
   aside { position: sticky; top: 110px; }
   dl { margin: 0; } dd { margin: 0; }
-  .results { display: grid; gap: 24px; margin-bottom: 34px; } .results div { display: flex; flex-direction: column-reverse; } .results dd { color: var(--accent); font-size: 50px; font-weight: 650; line-height: 1; letter-spacing: -.05em; } .results dt { margin-top: 6px; color: var(--muted); font-size: 16px; }
+  .results { display: grid; gap: 24px; margin-bottom: 34px; } .results div { display: flex; flex-direction: column-reverse; } .results dd { color: var(--accent); font-size: 56px; font-weight: 540; line-height: 1; letter-spacing: -.05em; } .results dt { margin-top: 6px; color: var(--muted); font-size: 16px; }
   .facts div { padding: 14px 0; border-top: 1px solid var(--border); } .facts dt { color: var(--muted); font-size: 14px; } .facts dd { margin-top: 3px; font-size: 17px; font-weight: 550; } .facts a { text-decoration: underline; text-underline-offset: 4px; }
   .prose > :global(h2:first-child) { margin-top: 0; }
-  figure { margin: 60px 0 0; padding: 36px; border-radius: 20px; background: var(--accent-soft); } blockquote { margin: 0; font-size: 26px; line-height: 1.35; letter-spacing: -.025em; font-weight: 550; } figcaption { margin-top: 20px; color: var(--muted); font-size: 16px; } figcaption b { display: block; color: var(--text); }
-  .next { background: var(--surface); } .next h2 { margin: 0 0 36px; }
-  @media (max-width: 900px) { .story { grid-template-columns: 1fr; gap: 50px; padding-block: 50px 80px; } aside { position: static; } .story-cover { min-height: 280px; height: 280px; margin-top: 28px; } }
+  figure { margin: 96px 0 0; } blockquote { margin: 0; font-size: 32px; line-height: 1.3; letter-spacing: -.028em; font-weight: 540; } figcaption { margin-top: 20px; color: var(--muted); font-size: 16px; } figcaption b { display: block; color: var(--text); }
+  .next h2 { margin-bottom: 72px; }
+  @media (max-width: 900px) { .story { grid-template-columns: 1fr; gap: 64px; padding-block: 64px calc(var(--section) / 2); } aside { position: static; } .story-cover { height: 300px; } .list .container { grid-template-columns: 1fr; gap: 88px; } }
 </style>

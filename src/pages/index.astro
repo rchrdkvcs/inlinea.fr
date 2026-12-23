@@ -1,20 +1,18 @@
 ---
-import { ArrowDown, ArrowUpRight, Asterisk, Check } from "@lucide/astro";
-import Approach from "../components/Approach.astro";
-import Aurora from "../components/Aurora.astro";
+import { ArrowDown, ArrowUpRight } from "@lucide/astro";
 import Commitments from "../components/Commitments.astro";
 import ContactSection from "../components/ContactSection.astro";
 import Faq from "../components/Faq.astro";
 import HeroDemo from "../components/HeroDemo.astro";
+import Process from "../components/Process.astro";
 import ProjectCard from "../components/ProjectCard.astro";
-import ServiceCard from "../components/ServiceCard.astro";
+import Services from "../components/Services.astro";
 import StudioMap from "../components/StudioMap.astro";
-import { services } from "../data/services";
+import Waves from "../components/Waves.astro";
 import Layout from "../layouts/Layout.astro";
 import { getProjects } from "../lib/projects";
 
 const projects = (await getProjects()).slice(0, 3);
-const facts = ["Un seul interlocuteur", "Sur mesure, sans modèle recyclé", "Devis détaillé avant de démarrer", "À Rennes et à distance"];
 const faqs = [
   { question: "Combien coûte un site ou une application ?", answer: "Le prix dépend du périmètre : nombre de pages ou de parcours, fonctionnalités, contenus à préparer. Décrivez-nous votre besoin et, si vous l’avez, votre budget. Vous recevez ensuite un devis détaillé, avant tout engagement." },
   { question: "Combien de temps dure un projet ?", answer: "Un site de quelques pages avance bien plus vite qu’une application avec comptes et paiements. On fixe un calendrier au cadrage, avec des étapes que vous pouvez suivre." },
@@ -30,16 +28,16 @@ const faqs = [
   description="Studio web indépendant à Rennes : création de sites internet, applications web et outils métier sur mesure. Un seul interlocuteur, un devis détaillé."
 >
   <section class="hero" aria-labelledby="hero-title">
-    <Aurora />
-    <div class="container hero-inner">
+    <Waves />
+    <div class="container">
       <h1 id="hero-title">
-        <span class="hero-kicker"><Asterisk size={18} aria-hidden="true" />Création de sites et d’applications web à Rennes</span>
+        <span class="hero-kicker">Création de sites et d’applications web à Rennes</span>
         <span class="hero-line">Des sites qui vendent.</span>
         <span class="hero-line accent">Des outils qui simpli<span class="kern">f</span>ient.</span>
       </h1>
       <p class="hero-description">
-        Inlinea conçoit et développe votre site internet, votre application ou votre outil métier.
-        Sur mesure, avec un seul interlocuteur du premier échange à la mise en ligne.
+        Inlinea conçoit et développe votre site, votre application ou votre outil métier.
+        Sur mesure, avec un seul interlocuteur.
       </p>
       <div class="hero-actions">
         <a class="button button-primary" href="#contact">Décrire mon projet <ArrowUpRight size={18} aria-hidden="true" /></a>
@@ -51,55 +49,39 @@ const faqs = [
     </div>
   </section>
 
-  <div class="facts">
-    <ul class="container">{facts.map((fact) => <li><Check size={18} aria-hidden="true" />{fact}</li>)}</ul>
-  </div>
-
   <section class="section" id="services" aria-labelledby="services-title">
     <div class="container">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">Nos expertises</p>
-          <h2 id="services-title">De quoi votre entreprise<br />a-t-elle besoin ?</h2>
-        </div>
-        <p class="section-copy">Attirer des clients, lancer un produit, gagner du temps. Partez de votre objectif, on s’occupe de la technique.</p>
-      </div>
-      <div class="bento">
-        {services.map((service, index) => <ServiceCard service={service} large={index < 2} />)}
-      </div>
+      <h2 id="services-title">De quoi votre entreprise<br />a-t-elle besoin ?</h2>
+      <p class="section-copy">Partez de votre objectif. On s’occupe de la technique.</p>
+      <Services />
     </div>
   </section>
 
   {projects.length > 0 && (
-    <section class="section projects" id="realisations" aria-labelledby="projects-title">
+    <section class="section" id="realisations" aria-labelledby="projects-title">
       <div class="container">
         <div class="section-head">
-          <div>
-            <p class="eyebrow">Réalisations</p>
-            <h2 id="projects-title">Derrière chaque projet,<br />un vrai problème résolu.</h2>
-          </div>
+          <h2 id="projects-title">Derrière chaque projet,<br />un vrai problème résolu.</h2>
           <a class="text-link" href="/realisations/">Toutes nos réalisations <ArrowUpRight size={18} aria-hidden="true" /></a>
         </div>
-        <div class="stack">
-          {projects.map((project, index) => <div style={`--i:${index}`}><ProjectCard project={project} /></div>)}
+        <div class="projects">
+          {projects.map((project, index) => <ProjectCard project={project} wide={index === 0} />)}
         </div>
       </div>
     </section>
   )}
 
-  <Approach />
+  <Process />
   <Commitments />
 
   <section class="section" id="studio" aria-labelledby="studio-title">
     <div class="container studio-grid">
-      <div data-reveal><StudioMap /></div>
       <div>
-        <p class="eyebrow">Le studio</p>
         <h2 id="studio-title">L’esprit indépendant.<br />Le sens du collectif.</h2>
-        <p class="studio-text">Inlinea est un studio de design et de développement basé à Rennes. Une structure à taille humaine, où votre projet n’est pas un numéro de dossier.</p>
-        <p class="studio-text">On accompagne les entreprises d’ici et d’ailleurs. À distance quand c’est plus simple, autour d’un café quand c’est mieux.</p>
+        <p class="section-copy">Inlinea est un studio de design et de développement basé à Rennes. On accompagne les entreprises d’ici et d’ailleurs : à distance quand c’est plus simple, autour d’un café quand c’est mieux.</p>
         <a class="text-link" href="/studio/">Découvrir le studio <ArrowUpRight size={18} aria-hidden="true" /></a>
       </div>
+      <div data-reveal><StudioMap /></div>
     </div>
   </section>
 
@@ -108,53 +90,34 @@ const faqs = [
 </Layout>
 
 <style>
-  .hero { overflow: clip; background: linear-gradient(180deg, #fff 5%, #eaf2ff 100%); }
-  .hero-inner { position: relative; z-index: 1; padding-top: 76px; text-align: center; }
-  h1 { font-weight: 650; }
-  .hero-kicker { display: inline-flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 26px; padding: 8px 16px 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: #ffffffc7; color: #1d437a; font-size: 16px; font-weight: 550; line-height: 1.35; letter-spacing: -.01em; }
-  .hero-kicker :global(svg) { flex-shrink: 0; color: var(--accent); }
-  .hero-line { display: block; font-size: clamp(44px, 7.1vw, 98px); line-height: 1; letter-spacing: -.036em; }
+  .hero { position: relative; isolation: isolate; padding-block: clamp(72px, 9.5vw, 152px) calc(var(--section) / 2); }
+  h1 { font-weight: 540; }
+  .hero-kicker { display: block; margin-bottom: 28px; color: var(--muted); font-size: 18px; line-height: 1.4; letter-spacing: -.01em; }
+  .hero-line { display: block; font-size: clamp(42px, 6.3vw, 92px); line-height: 1.02; letter-spacing: -.036em; }
   .kern { letter-spacing: .02em; }
-  .hero-description { max-width: 690px; margin: 28px auto 0; color: #344966; font-size: 19px; line-height: 1.6; text-wrap: balance; }
-  .hero-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+  .hero-description { max-width: 540px; margin-top: 40px; color: #3d4f6d; font-size: 20px; line-height: 1.6; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 44px; }
   .hero-actions .button { min-height: 56px; padding-inline: 26px; }
   @media (prefers-reduced-motion: no-preference) {
-    .hero-inner > * { animation: rise 800ms var(--ease-out) backwards; }
-    .hero-inner > :nth-child(2) { animation-delay: 70ms; } .hero-inner > :nth-child(3) { animation-delay: 140ms; } .hero-inner > :nth-child(4) { animation-delay: 210ms; }
+    .hero .container > * { animation: rise 800ms var(--ease-out) backwards; }
+    .hero .container > :nth-child(2) { animation-delay: 70ms; } .hero .container > :nth-child(3) { animation-delay: 140ms; } .hero .container > :nth-child(4) { animation-delay: 210ms; }
   }
   @keyframes rise { from { opacity: 0; transform: translateY(22px); } }
 
-  .facts { position: relative; z-index: 1; border-block: 1px solid var(--border); background: white; }
-  .facts ul { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px 28px; padding: 26px 0; list-style: none; }
-  .facts li { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 550; } .facts :global(svg) { flex-shrink: 0; color: var(--accent); }
+  .projects { display: grid; grid-template-columns: 1fr 1fr; gap: 112px 48px; margin-top: 96px; }
 
-  .bento { display: grid; grid-template-columns: repeat(6, 1fr); gap: 20px; margin-top: 56px; }
-  .bento > :global(*) { grid-column: span 2; } .bento > :global(.large) { grid-column: span 3; }
+  .studio-grid { display: grid; grid-template-columns: 5fr 7fr; gap: 96px; align-items: center; }
+  .studio-grid .text-link { margin-top: 28px; }
 
-  .projects { background: linear-gradient(#f3f7ff, #fff); border-top: 1px solid var(--border); }
-  .stack { display: grid; gap: 28px; margin-top: 56px; }
-
-  .studio-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
-  .studio-text { margin-top: 20px; color: var(--muted); font-size: 17px; line-height: 1.7; }
-  .studio-grid .text-link { margin-top: 20px; }
-
-  /* Cards pile up on scroll, as long as each one fits in the window. */
-  @media (min-width: 901px) and (min-height: 700px) { .stack > div { position: sticky; top: calc(92px + var(--i) * 14px); } }
   @media (max-width: 900px) {
-    .hero-inner { padding-top: 52px; }
-    .bento { grid-template-columns: 1fr 1fr; margin-top: 40px; }
-    .bento > :global(*) { grid-column: span 1; } .bento > :global(:last-child) { grid-column: 1 / -1; } .bento > :global(.large) { grid-column: span 1; }
-    .stack { margin-top: 40px; }
-    .studio-grid { grid-template-columns: 1fr; gap: 44px; }
+    .projects { grid-template-columns: 1fr; gap: 80px; margin-top: 64px; }
+    .studio-grid { grid-template-columns: 1fr; gap: 64px; }
   }
   @media (max-width: 600px) {
-    .hero-inner { padding-top: 60px; }
-    .hero-kicker { gap: 7px; margin-bottom: 20px; padding: 8px 11px 8px 8px; font-size: clamp(12px, 3.5vw, 14px); letter-spacing: -.02em; }
-    .hero-line { font-size: clamp(38px, 11.6vw, 62px); }
+    .hero-kicker { margin-bottom: 22px; font-size: 16px; padding-inline-end: 40px; }
+    .hero-line { font-size: clamp(36px, 11.2vw, 62px); }
     .hero-line + .hero-line { margin-top: 4px; }
-    .hero-description { font-size: 17px; margin-top: 20px; }
-    .hero-actions { flex-direction: column; }
-    .facts ul { flex-direction: column; gap: 12px; }
-    .bento { grid-template-columns: 1fr; }
+    .hero-description { margin-top: 28px; font-size: 18px; }
+    .hero-actions { flex-direction: column; margin-top: 36px; }
   }
 </style>

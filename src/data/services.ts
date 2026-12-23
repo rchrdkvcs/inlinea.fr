@@ -5,7 +5,6 @@ export interface Service {
   art: "site" | "app" | "tools" | "redesign" | "design";
   cardTitle: string;
   cardText: string;
-  tags: string[];
   seoTitle: string;
   seoDescription: string;
   h1: string;
@@ -30,7 +29,6 @@ export const services: Service[] = [
     cardTitle: "Un site qui donne envie de vous contacter.",
     cardText:
       "Site vitrine ou site de marque, dessiné pour votre activité, rapide sur mobile et préparé pour Google.",
-    tags: ["Site vitrine", "Référencement", "Sur mesure"],
     seoTitle: "Création de site internet à Rennes | Inlinea",
     seoDescription:
       "Création de site internet sur mesure à Rennes : design, développement et référencement réunis chez un seul interlocuteur. Parlez-nous de votre projet.",
@@ -72,7 +70,6 @@ export const services: Service[] = [
     cardTitle: "Une application taillée pour votre métier.",
     cardText:
       "Espace client, réservation, plateforme, premier produit à tester : on construit ce que les logiciels du marché ne font pas.",
-    tags: ["Espace client", "Plateforme", "MVP"],
     seoTitle: "Développement d’application web à Rennes | Inlinea",
     seoDescription:
       "Développement d’applications web sur mesure à Rennes : espace client, plateforme, MVP. Du cadrage à la mise en ligne avec un seul interlocuteur.",
@@ -114,7 +111,6 @@ export const services: Service[] = [
     cardTitle: "Moins de saisie. Moins d’oublis.",
     cardText:
       "On relie vos outils et on automatise ce que vous refaites chaque semaine à la main.",
-    tags: ["Automatisation", "Google Sheets", "API"],
     seoTitle: "Outil métier et automatisation sur mesure | Inlinea",
     seoDescription:
       "Automatisez vos tâches répétitives avec un outil métier sur mesure : Google Sheets, API, connexions entre logiciels. Studio indépendant à Rennes.",
@@ -155,7 +151,6 @@ export const services: Service[] = [
     cardTitle: "Le même métier. Un site à la hauteur.",
     cardText:
       "Votre site date, rame ou ne rapporte rien ? On garde ce qui marche et on reprend le reste.",
-    tags: ["Audit", "Redesign", "Migration"],
     seoTitle: "Refonte de site internet à Rennes | Inlinea",
     seoDescription:
       "Refonte de site internet à Rennes : design actuel, pages plus rapides et référencement préservé grâce à une migration préparée. Parlons de votre site.",
@@ -196,7 +191,6 @@ export const services: Service[] = [
     cardTitle: "Du sens. Et du caractère.",
     cardText:
       "Identité, interfaces et prototypes : on clarifie votre produit et on lui donne une allure.",
-    tags: ["Identité visuelle", "UX/UI", "Prototype"],
     seoTitle: "Design UX/UI et identité visuelle à Rennes | Inlinea",
     seoDescription:
       "Design d’interface, UX et identité visuelle à Rennes. Des maquettes et prototypes clairs, réalistes à développer. Studio indépendant Inlinea.",

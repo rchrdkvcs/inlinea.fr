@@ -20,8 +20,8 @@ const { project: { data }, eager = false } = Astro.props;
 <style>
   .cover { height: 100%; min-height: inherit; overflow: hidden; background: #dbe8ff; }
   .cover :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
-  .blank { display: grid; place-content: center; justify-items: center; gap: 14px; height: 100%; min-height: inherit; background: radial-gradient(circle at 85% 0%, #7ba7ff, transparent 55%), radial-gradient(circle at 0% 100%, #a9c7ff, transparent 50%), linear-gradient(#ffffff40 1px, transparent 1px) 0 0 / 28px 28px, linear-gradient(90deg, #ffffff40 1px, transparent 1px) 0 0 / 28px 28px, #cfe0ff; color: var(--night); }
-  svg { width: 62px; color: white; }
-  span { font-size: 24px; font-weight: 600; letter-spacing: -.035em; }
-  small { padding: 6px 12px; border-radius: 8px; background: #ffffffa6; font: 13px var(--font-mono); }
+  .blank { display: grid; place-content: center; justify-items: center; gap: 16px; height: 100%; min-height: inherit; background: radial-gradient(#9dbcf0 1px, transparent 1.4px) 0 0 / 14px 14px, #eaf1ff; color: var(--night); }
+  svg { width: 64px; color: var(--accent); }
+  span { font-size: 24px; font-weight: 540; letter-spacing: -.03em; }
+  small { padding: 6px 12px; background: white; color: var(--muted); font: 13px var(--font-mono); }
 </style>

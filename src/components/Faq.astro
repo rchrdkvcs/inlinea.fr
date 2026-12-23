@@ -8,7 +8,6 @@ const { title, items } = Astro.props;
 <section class="section faq" aria-labelledby="faq-title">
   <div class="container faq-grid">
     <div class="faq-heading">
-      <p class="eyebrow">Vos questions</p>
       <h2 id="faq-title">{title}</h2>
       <p class="section-copy">Une autre question ? Écrivez-nous à <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
     </div>
@@ -24,26 +23,24 @@ const { title, items } = Astro.props;
 </section>
 
 <style>
-  .faq { background: #f8faff; border-block: 1px solid var(--border); }
-  .faq-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: 80px; align-items: start; }
+  .faq-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: 96px; align-items: start; }
   .faq-heading { position: sticky; top: 120px; }
-  .section-copy { margin-top: 22px; }
   .section-copy a { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
-  .faq-item { border-bottom: 1px solid #cfdbec; interpolate-size: allow-keywords; }
-  .faq-item:first-child { border-top: 1px solid #cfdbec; }
-  summary { display: flex; align-items: center; justify-content: space-between; gap: 22px; padding: 26px 0; cursor: pointer; list-style: none; font-size: 21px; font-weight: 550; line-height: 1.35; letter-spacing: -.015em; }
+  .faq-item { border-bottom: 1px solid var(--border); interpolate-size: allow-keywords; }
+  .faq-item:first-child { border-top: 1px solid var(--border); }
+  summary { display: flex; align-items: center; justify-content: space-between; gap: 22px; padding: 34px 0; cursor: pointer; list-style: none; font-size: 22px; font-weight: 540; line-height: 1.35; letter-spacing: -.015em; }
   summary::-webkit-details-marker { display: none; }
   summary > :global(svg) { flex-shrink: 0; color: var(--accent); transition: transform 200ms var(--ease-out); }
   .faq-item[open] summary > :global(svg) { transform: rotate(45deg); }
-  .faq-item > p { max-width: 640px; padding-bottom: 28px; color: var(--muted); font-size: 17px; line-height: 1.7; }
+  .faq-item > p { max-width: 640px; padding-bottom: 40px; color: var(--muted); font-size: 17px; line-height: 1.7; }
   @supports (interpolate-size: allow-keywords) {
     .faq-item::details-content { height: 0; overflow: clip; transition: height 220ms var(--ease-out), content-visibility 220ms; transition-behavior: allow-discrete; }
     .faq-item[open]::details-content { height: auto; }
   }
   @media (hover: hover) { summary:hover { color: var(--accent); } }
   @media (max-width: 900px) {
-    .faq-grid { grid-template-columns: 1fr; gap: 40px; }
+    .faq-grid { grid-template-columns: 1fr; gap: 56px; }
     .faq-heading { position: static; }
-    summary { font-size: 19px; padding-block: 22px; }
+    summary { font-size: 19px; padding-block: 26px; }
   }
 </style>
