@@ -4,7 +4,7 @@ export const site = {
   url: "https://inlinea.fr",
   email: "contact@inlinea.fr",
   /** Shown in the footer, contact block and structured data once filled in. Format: "+33 6 12 34 56 78". */
-  phone: "+33 7 82 56 57 33" as string | null,
+  phone: "+33 2 59 16 68 11" as string | null,
   city: "Rennes",
   region: "Bretagne",
   /** Public profiles (LinkedIn, Malt, Google Business Profile…), used as `sameAs` in structured data. */
