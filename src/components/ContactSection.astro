@@ -1,5 +1,5 @@
 ---
-import ContactForm from "./ContactForm.astro";
+import ContactButton from "./ContactButton.astro";
 import ContactLinks from "./ContactLinks.astro";
 
 interface Props {
@@ -33,23 +33,23 @@ const next = [
           )}
         </Heading>
         <p class="contact-lead">{description}</p>
-        <p class="contact-direct">
+        <ContactButton />
+        <div class="contact-links">
           <ContactLinks />
-        </p>
+        </div>
       </div>
-      <ContactForm />
+      <ol>
+        {next.map((step, index) => (
+          <li>
+            <span>{index + 1}</span>
+            <p>
+              <strong>{step.title}</strong>
+              {step.text}
+            </p>
+          </li>
+        ))}
+      </ol>
     </div>
-    <ol>
-      {next.map((step, index) => (
-        <li>
-          <span>{index + 1}</span>
-          <p>
-            <strong>{step.title}</strong>
-            {step.text}
-          </p>
-        </li>
-      ))}
-    </ol>
   </div>
 </section>
 
@@ -76,18 +76,11 @@ const next = [
     font-size: 19px;
     line-height: 1.65;
   }
-  ol {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 28px 48px;
-    margin-top: 88px;
-    padding-top: 32px;
-    border-top: 1px solid var(--border);
-  }
   li {
     display: grid;
-    grid-template-columns: 28px 1fr;
-    gap: 12px;
+    grid-template-columns: 40px 1fr;
+    padding-block: 28px;
+    border-top: 1px solid var(--border);
   }
   li > span {
     color: var(--accent);
@@ -104,19 +97,22 @@ const next = [
     font-size: 17px;
     font-weight: 600;
   }
-  .contact-direct {
+  .button {
+    margin-top: 44px;
+  }
+  .contact-links {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 24px;
-    margin-top: 28px;
+    gap: 4px 28px;
+    margin-top: 20px;
     font-size: 17px;
     font-weight: 600;
   }
-  .contact-direct :global(svg) {
+  .contact-links :global(svg) {
     color: var(--accent);
   }
   @media (hover: hover) {
-    .contact-direct :global(a:hover) {
+    .contact-links :global(a:hover) {
       color: var(--accent);
     }
   }
@@ -124,10 +120,6 @@ const next = [
     .contact-grid {
       grid-template-columns: 1fr;
       gap: 56px;
-    }
-    ol {
-      grid-template-columns: 1fr;
-      margin-top: 64px;
     }
   }
 </style>

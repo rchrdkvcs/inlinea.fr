@@ -1,8 +1,8 @@
 ---
 import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
-import { ArrowUp, ArrowUpRight, Check } from "@lucide/astro";
+import { ArrowUpRight, Check } from "@lucide/astro";
 import Commitments from "../../components/Commitments.astro";
-import ContactForm from "../../components/ContactForm.astro";
+import ContactButton from "../../components/ContactButton.astro";
 import Faq from "../../components/Faq.astro";
 import ProjectCard from "../../components/ProjectCard.astro";
 import PageHero from "../../components/PageHero.astro";
@@ -20,6 +20,7 @@ const { service } = Astro.props;
 const href = serviceHref(service.slug);
 const project = (await getProjects()).find((item) => item.data.service === service.slug);
 const breadcrumb = [{ name: service.name, href }];
+const subject = `Projet : ${service.name}`;
 const others = services.filter((item) => item.slug !== service.slug);
 ---
 
@@ -28,7 +29,6 @@ const others = services.filter((item) => item.slug !== service.slug);
   description={service.seoDescription}
   breadcrumb={breadcrumb}
   blue
-  contactHref="#demande"
   schema={[
     {
       "@type": "Service",
@@ -42,30 +42,25 @@ const others = services.filter((item) => item.slug !== service.slug);
   ]}
 >
   <PageHero breadcrumb={breadcrumb}>
-    <div class="hero-grid">
-      <div>
-        <h1>
-          {service.h1} <span class="accent">{service.h1Accent}</span>
-        </h1>
-        <p class="page-lead">{service.intro}</p>
-        <ul>
-          {service.points.map((point) => (
-            <li>
-              <Check size={20} aria-hidden="true" />
-              {point}
-            </li>
-          ))}
-        </ul>
-        {service.startingPrice && (
-          <p class="price">
-            À partir de <strong>{service.startingPrice}</strong>
-          </p>
-        )}
-      </div>
-      <div id="demande">
-        <p class="form-title">Parlez-nous de votre projet</p>
-        <ContactForm service={service.name} />
-      </div>
+    <h1>
+      {service.h1} <span class="accent">{service.h1Accent}</span>
+    </h1>
+    <p class="page-lead">{service.intro}</p>
+    <ul class="points">
+      {service.points.map((point) => (
+        <li>
+          <Check size={20} aria-hidden="true" />
+          {point}
+        </li>
+      ))}
+    </ul>
+    {service.startingPrice && (
+      <p class="price">
+        À partir de <strong>{service.startingPrice}</strong>
+      </p>
+    )}
+    <div class="action">
+      <ContactButton subject={subject} />
     </div>
   </PageHero>
 
@@ -89,9 +84,7 @@ const others = services.filter((item) => item.slug !== service.slug);
     <div class="container included-grid">
       <div class="included-intro">
         <h2 id="included-title">{service.includedTitle}</h2>
-        <a class="button button-primary" href="#demande">
-          Décrire mon projet <ArrowUp size={18} aria-hidden="true" />
-        </a>
+        <ContactButton subject={subject} />
       </div>
       <ol>
         {service.included.map((item, index) => (
@@ -122,9 +115,7 @@ const others = services.filter((item) => item.slug !== service.slug);
   <section class="section closing" aria-labelledby="closing-title">
     <div class="container">
       <h2 id="closing-title">On regarde votre projet ensemble ?</h2>
-      <a class="button button-primary" href="#demande">
-        Décrire mon projet <ArrowUp size={18} aria-hidden="true" />
-      </a>
+      <ContactButton subject={subject} />
       <nav aria-label="Autres expertises">
         {others.map((item) => (
           <a href={serviceHref(item.slug)}>
@@ -138,28 +129,19 @@ const others = services.filter((item) => item.slug !== service.slug);
 </Layout>
 
 <style>
-  .hero-grid {
-    display: grid;
-    grid-template-columns: 1.1fr 0.9fr;
-    gap: 96px;
-    align-items: start;
-  }
-  .hero-grid h1 {
-    font-size: clamp(38px, 4.5vw, 64px);
-  }
-  .hero-grid ul {
+  .points {
     display: grid;
     gap: 18px;
     margin-top: 48px;
   }
-  .hero-grid li {
+  .points li {
     display: flex;
     gap: 12px;
     font-size: 18px;
     font-weight: 500;
     line-height: 1.4;
   }
-  .hero-grid li :global(svg) {
+  .points li :global(svg) {
     flex-shrink: 0;
     margin-top: 3px;
     color: var(--spark);
@@ -172,11 +154,8 @@ const others = services.filter((item) => item.slug !== service.slug);
     font-size: 26px;
     letter-spacing: -0.03em;
   }
-  .form-title {
-    margin-bottom: 16px;
-    font-size: 24px;
-    font-weight: 540;
-    letter-spacing: -0.028em;
+  .action {
+    margin-top: 44px;
   }
   .wide {
     max-width: 860px;
@@ -272,7 +251,6 @@ const others = services.filter((item) => item.slug !== service.slug);
     }
   }
   @media (max-width: 1000px) {
-    .hero-grid,
     .included-grid {
       grid-template-columns: 1fr;
       gap: 72px;

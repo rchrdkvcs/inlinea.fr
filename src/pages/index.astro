@@ -1,6 +1,7 @@
 ---
 import { ArrowDown, ArrowUpRight, Check } from "@lucide/astro";
 import Commitments from "../components/Commitments.astro";
+import ContactButton from "../components/ContactButton.astro";
 import ContactSection from "../components/ContactSection.astro";
 import Faq from "../components/Faq.astro";
 import HeroDemo from "../components/HeroDemo.astro";
@@ -69,9 +70,7 @@ const faqs: FaqItem[] = [
         est à vous.
       </p>
       <div class="hero-actions">
-        <a class="button button-primary" href="#contact">
-          Décrire mon projet <ArrowUpRight size={18} aria-hidden="true" />
-        </a>
+        <ContactButton />
         {projects.length > 0 ? (
           <a class="button button-secondary" href="#realisations">
             Voir nos réalisations <ArrowDown size={18} aria-hidden="true" />

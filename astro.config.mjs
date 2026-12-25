@@ -27,7 +27,6 @@ export default defineConfig({
   env: {
     // All optional: the site works without any of them. See the README.
     schema: {
-      PUBLIC_FORM_ENDPOINT: envField.string({ context: "client", access: "public", optional: true }),
       PUBLIC_GOOGLE_TAG_ID: envField.string({ context: "client", access: "public", optional: true }),
       PUBLIC_GOOGLE_ADS_CONVERSION: envField.string({ context: "client", access: "public", optional: true }),
       PUBLIC_SHOW_DRAFTS: envField.boolean({ context: "client", access: "public", default: false }),

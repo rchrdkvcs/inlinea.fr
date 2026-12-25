@@ -72,7 +72,7 @@ export const services: Service[] = [
       },
       {
         title: "On ne vous contacte pas",
-        text: "Un bon site mène quelque part. Appels à l’action, preuves, formulaire court : chaque page guide vers la prochaine étape.",
+        text: "Un bon site mène quelque part. Appels à l’action, preuves, contact facile : chaque page guide vers la prochaine étape.",
       },
     ],
     includedTitle: "Tout ce qu’il faut pour être en ligne, et le rester.",

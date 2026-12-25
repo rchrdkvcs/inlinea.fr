@@ -150,8 +150,9 @@ import { integrations } from "../config/integrations";
     }),
   );
 
-  document.addEventListener("inlinea:lead", () => {
-    if (!loaded) return;
+  // Writing or calling is the only way to make contact, so a click on either counts as a lead.
+  document.addEventListener("click", (event) => {
+    if (!loaded || !(event.target as Element).closest('a[href^="mailto:"], a[href^="tel:"]')) return;
     gtag("event", "generate_lead");
     if (conversion) gtag("event", "conversion", { send_to: conversion });
   });

@@ -1,13 +1,13 @@
 ---
 import { ArrowUpRight, Menu, X } from "@lucide/astro";
 import Brand from "./Brand.astro";
+import ContactButton from "./ContactButton.astro";
 import { getStudioLinks } from "../lib/navigation";
 
 interface Props {
   blue?: boolean;
-  contactHref: string;
 }
-const { blue = false, contactHref } = Astro.props;
+const { blue = false } = Astro.props;
 const links = [{ name: "Expertises", href: "/#services" }, ...(await getStudioLinks())];
 const isCurrent = (href: string) => !href.includes("#") && Astro.url.pathname.startsWith(href);
 ---
@@ -23,10 +23,7 @@ const isCurrent = (href: string) => !href.includes("#") && Astro.url.pathname.st
       ))}
     </nav>
     <div class="header-actions">
-      <a class="button button-primary header-cta" href={contactHref}>
-        Décrire mon projet
-        <ArrowUpRight size={16} aria-hidden="true" />
-      </a>
+      <ContactButton class="header-cta" />
       <details class="mobile-menu">
         <summary aria-label="Menu de navigation">
           <Menu class="menu-open-icon" size={21} aria-hidden="true" />

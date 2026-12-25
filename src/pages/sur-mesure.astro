@@ -1,5 +1,6 @@
 ---
-import { ArrowDown, ArrowUpRight, Check } from "@lucide/astro";
+import { ArrowDown, Check } from "@lucide/astro";
+import ContactButton from "../components/ContactButton.astro";
 import ContactSection from "../components/ContactSection.astro";
 import Faq from "../components/Faq.astro";
 import PageHero from "../components/PageHero.astro";
@@ -117,9 +118,7 @@ const faqs: FaqItem[] = [
       source et les accès. Pour l’hébergement, vous choisissez : chez vous, ou chez nous.
     </p>
     <div class="actions">
-      <a class="button button-primary" href="#contact">
-        Décrire mon projet <ArrowUpRight size={18} aria-hidden="true" />
-      </a>
+      <ContactButton subject="Projet : application sur mesure" />
       <a class="button button-secondary" href="#hebergement">
         Voir l’hébergement <ArrowDown size={18} aria-hidden="true" />
       </a>

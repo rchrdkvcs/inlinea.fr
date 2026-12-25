@@ -4,7 +4,6 @@
   --muted: #5e5e65;
   --border: #e8e8e6;
   --line: #d2d2d0;
-  --field: #85858c;
   --accent: #1a36f2;
   --accent-hover: #1028c8;
   /* Used sparingly, for the one thing to notice. */
@@ -269,7 +268,7 @@ main > .section:last-child {
 .blue .page-lead {
   color: var(--on-blue);
 }
-.blue .button:not(.form-submit) {
+.blue .button {
   border-color: transparent;
   background: white;
   color: var(--text);
@@ -278,11 +277,11 @@ main > .section:last-child {
   background: #ffffff2b;
   color: white;
 }
-.blue :is(a, button):not(form *):focus-visible {
+.blue :is(a, button):focus-visible {
   outline-color: white;
 }
 @media (hover: hover) {
-  .blue .button:not(.form-submit):hover {
+  .blue .button:hover {
     background: var(--on-blue);
   }
   .blue .button-secondary.button:hover {

@@ -48,8 +48,7 @@ Les brouillons sont visibles avec `npm run dev` et dans les aperçus de pull req
 
 Toutes facultatives, à définir dans GitHub (Settings, Secrets and variables, Actions, Variables).
 
-| Variable                       | Rôle                                                                                                                             |
-| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| `PUBLIC_FORM_ENDPOINT`         | Adresse qui reçoit le formulaire en JSON (Formspree ou équivalent). Sans elle, le formulaire prépare un e-mail.                  |
-| `PUBLIC_GOOGLE_TAG_ID`         | Balise Google (`AW-…` ou `G-…`). Active le bandeau de consentement.                                                              |
-| `PUBLIC_GOOGLE_ADS_CONVERSION` | Conversion (`AW-…/libellé`), envoyée quand une demande part par `PUBLIC_FORM_ENDPOINT` et que le visiteur a accepté les cookies. |
+| Variable                       | Rôle                                                                                                                |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `PUBLIC_GOOGLE_TAG_ID`         | Balise Google (`AW-…` ou `G-…`). Active le bandeau de consentement.                                                 |
+| `PUBLIC_GOOGLE_ADS_CONVERSION` | Conversion (`AW-…/libellé`), envoyée au clic sur un lien e-mail ou téléphone, si le visiteur a accepté les cookies. |

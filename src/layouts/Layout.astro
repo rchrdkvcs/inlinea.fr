@@ -15,8 +15,6 @@ interface Props {
   noindex?: boolean;
   /** The page opens on a `.blue` section: the header takes its colour until the visitor scrolls past it. */
   blue?: boolean;
-  /** Where "Décrire mon projet" leads in the header: a page with its own form points to it. */
-  contactHref?: string;
   /** Trail after "Accueil", for structured data. */
   breadcrumb?: Link[];
   /** Extra schema.org nodes for this page. */
@@ -29,7 +27,6 @@ const {
   type = "website",
   noindex = false,
   blue = false,
-  contactHref = "/contact/",
   breadcrumb = [],
   schema = [],
 } = Astro.props;
@@ -120,7 +117,7 @@ const graph = [
     <a class="skip-link" href="#main">
       Aller au contenu
     </a>
-    <Header blue={blue} contactHref={contactHref} />
+    <Header blue={blue} />
     <main id="main">
       <slot />
     </main>
@@ -130,10 +127,6 @@ const graph = [
 </html>
 
 <script>
-  import { carryCampaign } from "../lib/campaign";
-
-  carryCampaign();
-
   // Entrances play once. Content stays visible without JavaScript or with reduced motion (see global.css).
   const observer = new IntersectionObserver(
     (entries) => {

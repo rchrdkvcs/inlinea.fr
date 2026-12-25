@@ -4,7 +4,7 @@ export const site = {
   url: "https://inlinea.fr",
   email: "contact@inlinea.fr",
   /** Shown in the footer, contact block and structured data once filled in. Format: "+33 6 12 34 56 78". */
-  phone: null as string | null,
+  phone: "+33 7 82 56 57 33" as string | null,
   city: "Rennes",
   region: "Bretagne",
   /** Public profiles (LinkedIn, Malt, Google Business Profile…), used as `sameAs` in structured data. */
@@ -15,14 +15,13 @@ export const site = {
 export const legal = {
   owner: "Richard Kovacs" as string | null,
   status: "Entrepreneur individuel (EI)" as string | null,
-  siret: null as string | null,
-  register: null as string | null,
-  address: null as string | null,
-  vat: null as string | null,
+  siret: "852 633 742 00030" as string | null,
+  register: "Registre national des entreprises (RNE), 852 633 742" as string | null,
+  address: "17 rue de Pire, 35000 Rennes" as string | null,
   host: {
     name: "Microsoft Ireland Operations Limited (Azure Static Web Apps)",
     address: "One Microsoft Place, South County Business Park, Leopardstown, Dublin 18, D18 P521, Irlande",
-    phone: null as string | null,
+    phone: "+353 1 706 3117" as string | null,
   },
 };
 

@@ -1,5 +1,6 @@
 ---
-import { ArrowUpRight, Check } from "@lucide/astro";
+import { Check } from "@lucide/astro";
+import ContactButton from "./ContactButton.astro";
 const steps = [
   {
     name: "Cadrer.",
@@ -48,11 +49,7 @@ const steps = [
             <Check size={18} aria-hidden="true" />
             {step.outcome}
           </p>
-          {index === steps.length - 1 && (
-            <a class="button" href="#contact">
-              Décrire mon projet <ArrowUpRight size={18} aria-hidden="true" />
-            </a>
-          )}
+          {index === steps.length - 1 && <ContactButton />}
         </li>
       ))}
     </ol>

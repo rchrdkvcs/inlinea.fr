@@ -24,12 +24,6 @@ const breadcrumb = [{ name: "Confidentialité", href: "/confidentialite/" }];
         Le traitement repose sur les échanges préalables à un éventuel contrat, engagés à votre demande. Sans suite, vos
         données sont supprimées au plus tard trois ans après le dernier contact.
       </p>
-      {integrations.formEndpoint && (
-        <p>
-          Le formulaire indique aussi la page d’envoi et, si vous venez d’une annonce, la campagne d’origine. Il est
-          transmis par un prestataire technique ({new URL(integrations.formEndpoint).hostname}).
-        </p>
-      )}
       <h2>Cookies</h2>
       {integrations.googleTagId ? (
         <>

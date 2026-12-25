@@ -1,0 +1,19 @@
+---
+import { Mail } from "@lucide/astro";
+import { site } from "../config/site";
+
+interface Props {
+  /** Subject of the e-mail, so that a request sent from a service page says which one. */
+  subject?: string;
+  class?: string;
+  [attribute: string]: unknown;
+}
+// The rest carries the scope of the parent, so that its styles reach this link.
+const { subject, class: className, ...rest } = Astro.props;
+const href = `mailto:${site.email}${subject ? `?subject=${encodeURIComponent(subject)}` : ""}`;
+---
+
+<a class:list={["button button-primary", className]} href={href} {...rest}>
+  Nous contacter
+  <Mail size={18} aria-hidden="true" />
+</a>
