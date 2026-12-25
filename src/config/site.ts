@@ -15,8 +15,8 @@ export const site = {
 export const legal = {
   owner: "Richard Kovacs" as string | null,
   status: "Entrepreneur individuel (EI)" as string | null,
-  siret: "852 633 742 00030" as string | null,
-  register: "Registre national des entreprises (RNE), 852 633 742" as string | null,
+  siret: "939 845 590 00016" as string | null,
+  register: "Registre national des entreprises (RNE), 939 845 590" as string | null,
   address: "17 rue de Pire, 35000 Rennes" as string | null,
   host: {
     name: "Microsoft Ireland Operations Limited (Azure Static Web Apps)",
