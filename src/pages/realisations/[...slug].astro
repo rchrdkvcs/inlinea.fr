@@ -1,0 +1,18 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+import ProjectList from "../../components/ProjectList.astro";
+import ProjectStory from "../../components/ProjectStory.astro";
+import { getProjects, type Project } from "../../lib/projects";
+
+// The index and the stories share one route so that neither exists until a project is published.
+export const getStaticPaths = (async () => {
+  const projects = await getProjects();
+  if (projects.length === 0) return [];
+  return [undefined, ...projects].map((project) => ({ params: { slug: project?.id }, props: { projects, project } }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { project, projects }: { project?: Project; projects: Project[] } = Astro.props;
+---
+
+{project ? <ProjectStory project={project} projects={projects} /> : <ProjectList projects={projects} />}

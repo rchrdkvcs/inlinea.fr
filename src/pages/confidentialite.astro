@@ -1,0 +1,52 @@
+---
+import Breadcrumb from "../components/Breadcrumb.astro";
+import { integrations } from "../config/integrations";
+import { site } from "../config/site";
+import Layout from "../layouts/Layout.astro";
+const breadcrumb = [{ name: "Confidentialité", href: "/confidentialite/" }];
+---
+
+<Layout
+  title="Politique de confidentialité | Inlinea"
+  description="Les données recueillies sur inlinea.fr, leur usage et vos droits."
+  noindex
+>
+  <div class="container prose-page">
+    <Breadcrumb items={breadcrumb} />
+    <h1>Politique de confidentialité</h1>
+    <div class="prose">
+      <h2>Quand vous nous écrivez</h2>
+      <p>
+        On reçoit votre nom, votre e-mail et ce que vous nous dites de votre projet. Ces informations servent à vous
+        répondre et à préparer un devis si vous le souhaitez. Elles ne sont ni vendues ni louées.
+      </p>
+      <p>
+        Le traitement repose sur les échanges préalables à un éventuel contrat, engagés à votre demande. Sans suite, vos
+        données sont supprimées au plus tard trois ans après le dernier contact.
+      </p>
+      <h2>Cookies</h2>
+      {integrations.googleTagId ? (
+        <>
+          <p>
+            Avec votre accord, Google dépose des cookies qui mesurent l’efficacité de nos publicités et de ce site. Sans
+            accord, rien n’est chargé ni envoyé à Google.
+          </p>
+          <p>
+            Votre choix est conservé six mois sur votre appareil. Vous pouvez le modifier à tout moment avec le lien «
+            Gérer les cookies », en bas de chaque page.
+          </p>
+        </>
+      ) : (
+        <p>Ce site ne dépose aucun cookie publicitaire ni de mesure d’audience.</p>
+      )}
+      <h2>Vos droits</h2>
+      <p>
+        Vous pouvez demander l’accès à vos données, leur correction, leur suppression, leur portabilité ou la limitation
+        de leur usage, et vous opposer à leur traitement. Écrivez à <a href={`mailto:${site.email}`}>{site.email}</a>.
+      </p>
+      <p>
+        Si la réponse ne vous convient pas, vous pouvez saisir la <a href="https://www.cnil.fr/fr/plaintes">CNIL</a>.
+      </p>
+    </div>
+  </div>
+</Layout>

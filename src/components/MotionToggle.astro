@@ -1,0 +1,54 @@
+---
+import { Pause, Play } from "@lucide/astro";
+---
+
+<button class="motion-toggle" type="button" aria-label="Mettre les animations en pause" hidden>
+  <Pause class="icon-pause" size={16} aria-hidden="true" />
+  <Play class="icon-play" size={16} aria-hidden="true" />
+</button>
+
+<style>
+  .motion-toggle {
+    position: absolute;
+    z-index: 2;
+    inset: 20px 20px auto auto;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    cursor: pointer;
+  }
+  .motion-toggle[hidden],
+  .motion-toggle .icon-play {
+    display: none;
+  }
+  .motion-toggle:focus-visible {
+    outline-offset: -3px;
+  }
+  :global(.motion-paused) .motion-toggle .icon-play {
+    display: block;
+  }
+  :global(.motion-paused) .motion-toggle .icon-pause {
+    display: none;
+  }
+  @media (max-width: 900px) {
+    .motion-toggle {
+      inset: 4px 6px auto auto;
+    }
+  }
+</style>
+
+<script>
+  import { isPaused, onMotionChange, prefersStill, setPaused } from "../lib/motion";
+
+  const button = document.querySelector<HTMLButtonElement>(".motion-toggle");
+  if (button) {
+    const update = () => {
+      button.hidden = prefersStill();
+      button.setAttribute("aria-label", isPaused() ? "Relancer les animations" : "Mettre les animations en pause");
+    };
+    update();
+    onMotionChange(update);
+    button.addEventListener("click", () => setPaused(!isPaused()));
+  }
+</script>

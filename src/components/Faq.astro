@@ -1,0 +1,116 @@
+---
+import { Plus } from "@lucide/astro";
+import { site } from "../config/site";
+import type { FaqItem } from "../data/services";
+
+interface Props {
+  title: string;
+  items: FaqItem[];
+}
+const { title, items } = Astro.props;
+---
+
+<section class="section" aria-labelledby="faq-title">
+  <div class="container faq-grid">
+    <div class="faq-heading">
+      <h2 id="faq-title">{title}</h2>
+      <p class="section-copy">
+        Une autre question ? Écrivez-nous à <a href={`mailto:${site.email}`}>{site.email}</a>.
+      </p>
+    </div>
+    <div>
+      {items.map((faq, index) => (
+        <details class="faq-item" name="faq" open={index === 0}>
+          <summary>
+            <span>{faq.question}</span>
+            <Plus size={22} aria-hidden="true" />
+          </summary>
+          <p>{faq.answer}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq-grid {
+    display: grid;
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: 96px;
+    align-items: start;
+  }
+  .faq-heading {
+    position: sticky;
+    top: 120px;
+  }
+  .section-copy a {
+    color: var(--text);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .faq-item {
+    border-bottom: 1px solid var(--border);
+    interpolate-size: allow-keywords;
+  }
+  .faq-item:first-child {
+    border-top: 1px solid var(--border);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 22px;
+    padding: 34px 0;
+    cursor: pointer;
+    font-size: 22px;
+    font-weight: 540;
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+  }
+  summary > :global(svg) {
+    flex-shrink: 0;
+    color: var(--accent);
+    transition: transform 200ms var(--ease-out);
+  }
+  .faq-item[open] summary > :global(svg) {
+    transform: rotate(45deg);
+  }
+  .faq-item > p {
+    max-width: 640px;
+    padding-bottom: 40px;
+    color: var(--muted);
+    font-size: 17px;
+    line-height: 1.7;
+  }
+  @supports (interpolate-size: allow-keywords) {
+    .faq-item::details-content {
+      height: 0;
+      overflow: clip;
+      transition:
+        height 220ms var(--ease-out),
+        content-visibility 220ms;
+      transition-behavior: allow-discrete;
+    }
+    .faq-item[open]::details-content {
+      height: auto;
+    }
+  }
+  @media (hover: hover) {
+    summary:hover {
+      color: var(--accent);
+    }
+  }
+  @media (max-width: 900px) {
+    .faq-grid {
+      grid-template-columns: 1fr;
+      gap: 56px;
+    }
+    .faq-heading {
+      position: static;
+    }
+    summary {
+      font-size: 19px;
+      padding-block: 26px;
+    }
+  }
+</style>

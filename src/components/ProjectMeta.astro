@@ -1,0 +1,27 @@
+---
+import type { Project } from "../lib/projects";
+
+interface Props {
+  project: Project;
+}
+const { client, sector } = Astro.props.project.data;
+---
+
+<p>
+  {client}
+  <span>{sector}</span>
+</p>
+
+<style>
+  p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    font-size: 17px;
+    font-weight: 540;
+  }
+  span {
+    color: var(--muted);
+    font-weight: 400;
+  }
+</style>

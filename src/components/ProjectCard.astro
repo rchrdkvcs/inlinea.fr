@@ -1,0 +1,96 @@
+---
+import { projectHref, type Project } from "../lib/projects";
+import ProjectCover from "./ProjectCover.astro";
+import ProjectMeta from "./ProjectMeta.astro";
+import ProjectResults from "./ProjectResults.astro";
+
+interface Props {
+  project: Project;
+  as?: "h2" | "h3";
+  /** Takes the full width of the list, text beside the results. */
+  wide?: boolean;
+}
+const { project, as: Heading = "h3", wide = false } = Astro.props;
+const { data } = project;
+---
+
+<article class:list={["project-card", { wide }]}>
+  <div class="project-visual">
+    <ProjectCover project={project} wide={wide} />
+  </div>
+  <div class="project-copy">
+    <div>
+      <ProjectMeta project={project} />
+      <Heading>
+        <a class="card-link" href={projectHref(project)}>
+          {data.title}
+        </a>
+      </Heading>
+    </div>
+    <ProjectResults results={data.results.slice(0, 2)} />
+  </div>
+</article>
+
+<style>
+  .project-card {
+    position: relative;
+  }
+  .project-visual {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+  }
+  .wide .project-visual {
+    aspect-ratio: 2.1;
+  }
+  .project-visual > :global(.cover) {
+    transition: transform 700ms var(--ease-out);
+  }
+  .project-copy {
+    display: grid;
+    gap: 28px 80px;
+    margin-top: 32px;
+  }
+  :is(h2, h3) {
+    margin-top: 14px;
+    font-size: clamp(25px, 2.2vw, 31px);
+    line-height: 1.18;
+    letter-spacing: -0.028em;
+  }
+  .wide :is(h2, h3) {
+    font-size: clamp(27px, 3vw, 42px);
+    line-height: 1.12;
+  }
+  :is(h2, h3) a {
+    transition: color 180ms ease;
+  }
+  :is(h2, h3) a:focus-visible::after {
+    outline: 3px solid var(--accent);
+    outline-offset: 6px;
+  }
+  @media (min-width: 901px) {
+    .wide {
+      grid-column: 1 / -1;
+    }
+    .wide .project-copy {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+  }
+  @media (max-width: 900px) {
+    .wide .project-visual {
+      aspect-ratio: 4 / 3;
+    }
+    .project-copy {
+      margin-top: 24px;
+    }
+  }
+  @media (hover: hover) {
+    .project-card:hover :is(h2, h3) a {
+      color: var(--accent);
+    }
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .project-card:hover .project-visual > :global(.cover) {
+      transform: scale(1.02);
+    }
+  }
+</style>

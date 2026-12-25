@@ -1,0 +1,35 @@
+---
+import PageHero from "../components/PageHero.astro";
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout title="Page introuvable | Inlinea" description="Cette page n’existe pas ou a été déplacée." noindex blue>
+  <PageHero>
+    <h1>Cette page n’existe pas, ou plus.</h1>
+    <p class="page-lead">Le lien est peut-être ancien. Repartez de l’accueil, ou dites-nous ce que vous cherchiez.</p>
+    <p class="actions">
+      <a class="button button-primary" href="/">
+        Aller à l’accueil
+      </a>{" "}
+      <a class="button button-secondary" href="/contact/">
+        Nous écrire
+      </a>
+    </p>
+  </PageHero>
+</Layout>
+<style>
+  h1 {
+    padding-top: 92px;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-block: 44px calc(240px - var(--section) / 2);
+  }
+  @media (max-width: 600px) {
+    h1 {
+      padding-top: 112px;
+    }
+  }
+</style>

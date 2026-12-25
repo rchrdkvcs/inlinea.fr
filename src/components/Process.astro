@@ -1,0 +1,207 @@
+---
+import { Check } from "@lucide/astro";
+import ContactButton from "./ContactButton.astro";
+const steps = [
+  {
+    name: "Cadrer.",
+    title: "On pose les bonnes questions.",
+    text: "Votre besoin, vos utilisateurs, vos contraintes. On fixe ensemble un cap et des priorités.",
+    outcome: "Un périmètre écrit et un devis détaillé",
+  },
+  {
+    name: "Concevoir.",
+    title: "On donne forme à votre idée.",
+    text: "Des premières pistes aux prototypes, vous voyez le projet apparaître et vous participez aux choix.",
+    outcome: "Des maquettes validées avant de développer",
+  },
+  {
+    name: "Développer.",
+    title: "On construit pour la suite.",
+    text: "On développe, on teste, on affine. Puis on met en ligne une solution que vous pouvez prendre en main.",
+    outcome: "Un produit testé, en ligne, prêt à servir",
+  },
+];
+---
+
+<section class="process" id="approche" aria-labelledby="process-title" data-process>
+  <div class="track" aria-hidden="true">
+    <div class="stage">
+      <canvas></canvas>
+    </div>
+  </div>
+  <div class="container">
+    <div class="beat" data-beat>
+      <h2 id="process-title">
+        Au départ, une idée. <span class="quiet">À la fin, un outil qui tourne.</span>
+      </h2>
+      <p class="section-copy">
+        Entre les deux, trois étapes. À chacune, vous voyez le projet avancer et vous donnez votre avis.
+      </p>
+    </div>
+    <ol>
+      {steps.map((step, index) => (
+        <li class="beat" data-beat>
+          <h3>
+            {step.name} <span class="quiet">{step.title}</span>
+          </h3>
+          <p class="section-copy">{step.text}</p>
+          <p class="outcome">
+            <Check size={18} aria-hidden="true" />
+            {step.outcome}
+          </p>
+          {index === steps.length - 1 && <ContactButton />}
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .process {
+    position: relative;
+    margin-block: calc(var(--section) / 2);
+    background: var(--night);
+    color: white;
+  }
+  .track {
+    position: absolute;
+    inset: 0;
+  }
+  .stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .container {
+    position: relative;
+  }
+  .beat {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    justify-content: center;
+    max-width: 440px;
+    min-height: 100vh;
+    min-height: 100svh;
+  }
+  h2,
+  h3 {
+    font-size: clamp(32px, 3.4vw, 48px);
+    line-height: 1.1;
+    letter-spacing: -0.032em;
+  }
+  .quiet {
+    color: #8b8b93;
+  }
+  .section-copy {
+    color: #bcbcc3;
+  }
+  .outcome {
+    display: flex;
+    gap: 12px;
+    margin-top: 28px;
+    font-size: 17px;
+    line-height: 1.4;
+    font-weight: 540;
+  }
+  .outcome :global(svg) {
+    flex-shrink: 0;
+    margin-top: 3px;
+    color: var(--spark);
+  }
+  .button {
+    margin-top: 44px;
+    background: white;
+    color: var(--text);
+  }
+  @media (hover: hover) {
+    .button:hover {
+      background: #e4e4e2;
+    }
+  }
+
+  /* Narrow screens: the scene stays on top and the text slides under it. */
+  @media (max-width: 900px) {
+    .track {
+      display: contents;
+    }
+    .stage {
+      z-index: 1;
+      top: var(--header-height);
+      height: 44vh;
+      height: 44svh;
+      background: linear-gradient(var(--night) 88%, transparent);
+    }
+    .beat {
+      max-width: 520px;
+      min-height: 62vh;
+      min-height: 62svh;
+      justify-content: start;
+      padding-top: 32px;
+    }
+    .beat:last-child {
+      min-height: 0;
+      padding-bottom: 88px;
+    }
+  }
+</style>
+
+<script>
+  import { getRenderer } from "../lib/blocks";
+  import { clamp, easeOut, mix } from "../lib/math";
+  import { createLoop } from "../lib/motion";
+  import { buildPage } from "../lib/page-blocks";
+  import { createLean } from "../lib/pointer";
+  import { themes } from "../lib/themes";
+  import { fitCanvas } from "../lib/webgl";
+
+  const section = document.querySelector<HTMLElement>("[data-process]");
+  const canvas = section?.querySelector("canvas");
+  if (section && canvas) {
+    const beats = [...section.querySelectorAll<HTMLElement>("[data-beat]")];
+    const wide = matchMedia("(min-width: 901px)");
+    const lean = createLean();
+    let progress = 0;
+    let ratio = 1;
+
+    // 0 on the introduction, then 1, 2 and 3 as each step reaches its reading position.
+    const target = () => {
+      const line = innerHeight * (wide.matches ? 0.5 : 0.72);
+      const centers = beats.map((beat) => {
+        const rect = beat.getBoundingClientRect();
+        return rect.top + (wide.matches ? rect.height / 2 : 90);
+      });
+      if (centers[0] >= line) return 0;
+      const next = centers.findIndex((center) => center > line);
+      if (next === -1) return beats.length - 1;
+      const between = (line - centers[next - 1]) / (centers[next] - centers[next - 1]);
+      return next - 1 + clamp((between - 0.2) / 0.6);
+    };
+
+    const loop = createLoop(canvas, (seconds, running) => {
+      const goal = target();
+      progress = running ? progress + (goal - progress) * 0.14 : Math.round(goal);
+      // Low and turning around the loose idea, then up above the page to read it.
+      const raised = easeOut(progress / 2);
+      const view = {
+        yaw: mix(0.2 + seconds * 0.05, 0.56, raised) + (running ? lean() * 0.3 : 0),
+        pitch: mix(0.34, 0.74, raised),
+        center: [0, 0.4, 0] as const,
+        span: wide.matches ? ([34, 17.5] as const) : ([19.5, 13.5] as const),
+        anchor: wide.matches ? ([0.69, 0.54] as const) : undefined,
+      };
+      getRenderer()?.(canvas, ratio, themes.dark, view, buildPage(progress, seconds));
+    });
+    fitCanvas(canvas, 1.5, (value) => {
+      ratio = value;
+      loop.redraw();
+    });
+    addEventListener("scroll", loop.still, { passive: true });
+  }
+</script>

@@ -1,0 +1,125 @@
+---
+import ContactButton from "./ContactButton.astro";
+import ContactLinks from "./ContactLinks.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** The contact page opens on this section, with a breadcrumb in the slot. */
+  as?: "h1" | "h2";
+}
+const {
+  title,
+  description = "Un brief précis ou une intuition sur un coin de carnet. C’est tout ce qu’il faut pour commencer.",
+  as: Heading = "h2",
+} = Astro.props;
+const next = [
+  { title: "On vous lit", text: "Une vraie personne, celle qui travaillera sur votre projet." },
+  { title: "On en parle", text: "Un échange en visio, par téléphone ou à Rennes, sans engagement." },
+  { title: "Vous recevez un devis détaillé", text: "Périmètre, étapes, prix. Vous décidez ensuite." },
+];
+---
+
+<section class:list={["section", { opening: Heading === "h1" }]} id="contact" aria-labelledby="contact-title">
+  <div class="container">
+    <slot />
+    <div class="contact-grid">
+      <div>
+        <Heading id="contact-title">
+          {title ?? (
+            <>
+              Une idée en tête ? <span class="quiet">Faisons-en quelque chose.</span>
+            </>
+          )}
+        </Heading>
+        <p class="contact-lead">{description}</p>
+        <ContactButton />
+        <div class="contact-links">
+          <ContactLinks />
+        </div>
+      </div>
+      <ol>
+        {next.map((step, index) => (
+          <li>
+            <span>{index + 1}</span>
+            <p>
+              <strong>{step.title}</strong>
+              {step.text}
+            </p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* First section of its page: starts under the header, like the other inner pages. */
+  .opening {
+    padding-top: 48px;
+  }
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 112px;
+    align-items: start;
+  }
+  :is(h1, h2) {
+    font-size: clamp(36px, 4.3vw, 60px);
+    line-height: 1.06;
+    letter-spacing: -0.034em;
+    font-weight: 540;
+  }
+  .contact-lead {
+    margin-top: 28px;
+    color: var(--muted);
+    font-size: 19px;
+    line-height: 1.65;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    padding-block: 28px;
+    border-top: 1px solid var(--border);
+  }
+  li > span {
+    color: var(--accent);
+    font: 600 15px/1.65 var(--font-mono);
+  }
+  li p {
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  li strong {
+    display: block;
+    color: var(--text);
+    font-size: 17px;
+    font-weight: 600;
+  }
+  .button {
+    margin-top: 44px;
+  }
+  .contact-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 28px;
+    margin-top: 20px;
+    font-size: 17px;
+    font-weight: 600;
+  }
+  .contact-links :global(svg) {
+    color: var(--accent);
+  }
+  @media (hover: hover) {
+    .contact-links :global(a:hover) {
+      color: var(--accent);
+    }
+  }
+  @media (max-width: 1000px) {
+    .contact-grid {
+      grid-template-columns: 1fr;
+      gap: 56px;
+    }
+  }
+</style>

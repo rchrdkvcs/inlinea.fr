@@ -18,6 +18,11 @@ jobs:
     if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.action != 'closed')
     runs-on: ubuntu-latest
     name: Build and Deploy Job
+    env:
+      PUBLIC_GOOGLE_TAG_ID: ${{ vars.PUBLIC_GOOGLE_TAG_ID }}
+      PUBLIC_GOOGLE_ADS_CONVERSION: ${{ vars.PUBLIC_GOOGLE_ADS_CONVERSION }}
+      # Draft projects are visible in pull request previews only.
+      PUBLIC_SHOW_DRAFTS: ${{ github.event_name == 'pull_request' }}
     steps:
       - uses: actions/checkout@v7
         with:

@@ -1,0 +1,58 @@
+---
+import type { Project } from "../lib/projects";
+
+interface Props {
+  results: Project["data"]["results"];
+  /** Figures stacked in large type, for the page of the project. */
+  large?: boolean;
+}
+const { results, large = false } = Astro.props;
+---
+
+{results.length > 0 && (
+  <dl class:list={{ large }}>
+    {results.map((result) => (
+      <div>
+        <dt>{result.label}</dt>
+        <dd>{result.value}</dd>
+      </div>
+    ))}
+  </dl>
+)}
+
+<style>
+  dl {
+    display: flex;
+    gap: 48px;
+  }
+  div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+  }
+  dt {
+    max-width: 170px;
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  dd {
+    color: var(--accent);
+    font-size: 40px;
+    font-weight: 540;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  .large {
+    flex-direction: column;
+    gap: 24px;
+    margin-bottom: 34px;
+  }
+  .large dt {
+    max-width: none;
+  }
+  .large dd {
+    font-size: 56px;
+  }
+</style>

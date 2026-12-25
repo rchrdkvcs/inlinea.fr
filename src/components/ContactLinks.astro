@@ -1,0 +1,24 @@
+---
+import { Mail, Phone } from "@lucide/astro";
+import { site } from "../config/site";
+---
+
+<a class="contact-link" href={`mailto:${site.email}`}>
+  <Mail size={18} aria-hidden="true" />
+  {site.email}
+</a>
+{site.phone && (
+  <a class="contact-link" href={`tel:${site.phone.replace(/\s/g, "")}`}>
+    <Phone size={18} aria-hidden="true" />
+    {site.phone}
+  </a>
+)}
+
+<style>
+  .contact-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+  }
+</style>

@@ -1,0 +1,70 @@
+---
+import { Image } from "astro:assets";
+import Scene from "./Scene.astro";
+import { getService } from "../data/services";
+import type { Project } from "../lib/projects";
+
+interface Props {
+  project: Project;
+  eager?: boolean;
+  /** Takes the full width of the page rather than half of it. */
+  wide?: boolean;
+}
+const {
+  project: { data },
+  eager = false,
+  wide = false,
+} = Astro.props;
+---
+
+<div class="cover">
+  <div class="backdrop">
+    <Scene
+      name={data.cover ? "relief" : "mark"}
+      theme={data.cover ? "blue" : getService(data.service).theme}
+      seed={data.order}
+    />
+  </div>
+  {data.cover ? (
+    <Image
+      src={data.cover}
+      alt={data.coverAlt ?? ""}
+      widths={[600, 1000, 1600, 2400]}
+      sizes={`(max-width: 900px) 85vw, ${wide ? 1050 : 500}px`}
+      loading={eager ? "eager" : "lazy"}
+    />
+  ) : (
+    data.draft && <small>Visuel à venir</small>
+  )}
+</div>
+
+<style>
+  /* The screenshot sits whole on the relief, or runs off the bottom edge when it is taller than the frame. */
+  .cover {
+    position: relative;
+    display: grid;
+    align-content: safe center;
+    height: 100%;
+    min-height: inherit;
+    padding: 9%;
+    overflow: hidden;
+  }
+  .backdrop {
+    position: absolute;
+    inset: 0;
+  }
+  .cover > :global(img) {
+    position: relative;
+    width: 100%;
+    box-shadow: 0 24px 72px rgb(6 12 70 / 0.5);
+  }
+  small {
+    position: absolute;
+    bottom: 24px;
+    left: 24px;
+    padding: 8px 12px;
+    background: white;
+    color: var(--muted);
+    font: 13px var(--font-mono);
+  }
+</style>

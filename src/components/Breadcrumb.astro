@@ -1,0 +1,59 @@
+---
+import type { Link } from "../lib/navigation";
+
+interface Props {
+  /** Trail after "Accueil". The last entry is the current page. */
+  items: Link[];
+}
+const { items } = Astro.props;
+---
+
+<nav aria-label="Fil d’Ariane">
+  <ol>
+    <li>
+      <a href="/">Accueil</a>
+    </li>
+    {items.map((item, index) => (
+      <li>
+        {index === items.length - 1 ? (
+          <span aria-current="page">{item.name}</span>
+        ) : (
+          <a href={item.href}>{item.name}</a>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>
+<style>
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    margin-bottom: 72px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  li {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+  }
+  li + li::before {
+    content: "/";
+    margin-inline: 10px;
+    opacity: 0.6;
+  }
+  :global(.blue) ol {
+    color: var(--on-blue);
+  }
+  @media (hover: hover) {
+    a:hover {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+  }
+  @media (max-width: 600px) {
+    ol {
+      margin-bottom: 40px;
+    }
+  }
+</style>

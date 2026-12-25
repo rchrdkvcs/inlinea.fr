@@ -1,0 +1,63 @@
+---
+import MotionToggle from "./MotionToggle.astro";
+
+interface Props {
+  /** Fainter on the left, for pages with a text column over the scene. */
+  calm?: boolean;
+}
+const { calm = false } = Astro.props;
+---
+
+<div class:list={["skyline", { calm }]} aria-hidden="true">
+  <canvas></canvas>
+</div>
+<MotionToggle />
+
+<style>
+  .skyline {
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 auto;
+    height: min(1100px, 100%);
+    overflow: hidden;
+    pointer-events: none;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .calm::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      var(--accent) 12%,
+      color-mix(in srgb, var(--accent) 70%, transparent) 45%,
+      color-mix(in srgb, var(--accent) 0%, transparent) 75%
+    );
+  }
+  @media (max-width: 1000px) {
+    .calm::after {
+      background: color-mix(in srgb, var(--accent) 65%, transparent);
+    }
+  }
+</style>
+
+<script>
+  import { getAvenue, RISE } from "../lib/avenue";
+  import { createLoop } from "../lib/motion";
+  import { createLean } from "../lib/pointer";
+  import { fitCanvas } from "../lib/webgl";
+
+  const canvas = document.querySelector<HTMLCanvasElement>(".skyline canvas");
+  if (canvas) {
+    const lean = createLean(0.04);
+    const loop = createLoop(canvas, (seconds) => getAvenue()?.(canvas, seconds, lean() * 0.9), {
+      fps: 30,
+      settled: RISE,
+    });
+    fitCanvas(canvas, 1.5, loop.redraw);
+  }
+</script>
